@@ -29,6 +29,8 @@ import StickyAdExample from './components/StickyAdExample';
 import LegacyOriginalView_v0_3_8 from './components/LegacyOriginalView_v0_3_8';
 import TestScreenExample from './components/TestScreenExample';
 import ReloadTabsExample from './components/ReloadTabsExample';
+import StressFeedExample, { STRESS_AUTORUN } from './components/StressFeedExample';
+import CollapseTestExample, { COLLAPSE_AUTORUN } from './components/CollapseTestExample';
 import { REMOTE_CONFIG } from './remoteConfig';
 
 const REMOTE_CONFIG_ENABLED = true;
@@ -40,7 +42,7 @@ export default function App() {
   const [initializationSlow, setInitializationSlow] = React.useState(false);
   const [initializationAttempt, setInitializationAttempt] = React.useState(0);
   const [screen, setScreen] = React.useState<
-    'main' | 'test' | 'sticky' | 'legacy' | 'reloadTabs'
+    'main' | 'test' | 'sticky' | 'legacy' | 'reloadTabs' | 'stress' | 'collapse'
   >('main');
 
   // This app has a hand-rolled router rather than React Navigation, so it drives the SDK's
@@ -108,7 +110,8 @@ export default function App() {
             })
           );
         }
-        RNTargeting().addGlobalTargeting('TEST', '1');
+        // TEST=1 hits the GAM test line items; set testTargeting false in remoteConfig for real demand.
+        if (REMOTE_CONFIG.testTargeting) RNTargeting().addGlobalTargeting('TEST', '1');
         // Report the opening page BEFORE its banners render, including after a failed attempt.
         audienzzOnNavigationReady({
           index: 0,
@@ -131,6 +134,13 @@ export default function App() {
       clearTimeout(slowTimer);
     };
   }, [initializationAttempt]);
+
+  // Test harness: jump straight into a test screen for unattended runs (both flags default off).
+  React.useEffect(() => {
+    if (!initialized) return;
+    if (STRESS_AUTORUN) goTo('stress');
+    else if (COLLAPSE_AUTORUN) goTo('collapse');
+  }, [initialized, goTo]);
 
   if (!initialized) {
     return (
@@ -192,6 +202,14 @@ export default function App() {
     return <LegacyOriginalView_v0_3_8 onBack={() => goTo('main')} />;
   }
 
+  if (screen === 'stress') {
+    return <StressFeedExample onBack={() => goTo('main')} />;
+  }
+
+  if (screen === 'collapse') {
+    return <CollapseTestExample onBack={() => goTo('main')} />;
+  }
+
   if (screen === 'reloadTabs') {
     return <ReloadTabsExample onBack={() => goTo('main')} />;
   }
@@ -201,7 +219,9 @@ export default function App() {
         () => goTo('test'),
         () => goTo('sticky'),
         () => goTo('legacy'),
-        () => goTo('reloadTabs')
+        () => goTo('reloadTabs'),
+        () => goTo('stress'),
+        () => goTo('collapse')
       )
     : OriginalView(
         () => goTo('test'),
@@ -215,7 +235,9 @@ function RemoteView(
   onOpenTest: () => void,
   onOpenSticky: () => void,
   onOpenLegacy: () => void,
-  onOpenReloadTabs: () => void
+  onOpenReloadTabs: () => void,
+  onOpenStress?: () => void,
+  onOpenCollapse?: () => void
 ) {
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -226,6 +248,20 @@ function RemoteView(
         <RemoteConfigExample onOpenTestScreen={onOpenTest} />
         <View style={styles.otherExamples}>
           <Text style={styles.otherExamplesTitle}>Other examples</Text>
+          {onOpenStress && (
+            <ActionButton
+              labelButton="Stress feed (scroll perf) →"
+              variant="secondary"
+              onPress={onOpenStress}
+            />
+          )}
+          {onOpenCollapse && (
+            <ActionButton
+              labelButton="Collapse + refresh test →"
+              variant="secondary"
+              onPress={onOpenCollapse}
+            />
+          )}
           <ActionButton
             labelButton="Sticky ad →"
             variant="secondary"
