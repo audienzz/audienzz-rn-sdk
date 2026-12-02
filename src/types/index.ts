@@ -39,6 +39,9 @@ import type {
 import type {
   RemoteConfigBannerProps,
   RemoteConfigInterstitialProps,
+  AnchorBannerProps,
+  AnchorBannerColor,
+  AnchorBannerColors,
 } from './RemoteConfig';
 import { DEFAULT_REFRESH_TIME_SECONDS, DEFAULT_PREFETCH_DISTANCE_DP } from './RemoteConfigTypes';
 import type {
@@ -89,6 +92,9 @@ export type {
   VideoProtocols,
   RemoteConfigBannerProps,
   RemoteConfigInterstitialProps,
+  AnchorBannerProps,
+  AnchorBannerColor,
+  AnchorBannerColors,
   RemoteAdConfiguration,
   RemotePublisherConfiguration,
   AdaptiveBannerConfig,
