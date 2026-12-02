@@ -4,6 +4,7 @@ import {
   OriginalRewarded,
   RemoteConfigBanner,
   RemoteConfigInterstitial,
+  AnchorBanner,
 } from './ads/original';
 import type { RemoteConfigInterstitialHandle } from './ads/original';
 import {
@@ -26,6 +27,9 @@ import type {
   OriginalRewardedProps,
   RemoteConfigBannerProps,
   RemoteConfigInterstitialProps,
+  AnchorBannerProps,
+  AnchorBannerColor,
+  AnchorBannerColors,
   AudienzzInitStatus,
   AdError,
   AdFormat,
@@ -54,6 +58,7 @@ export {
   OriginalRewarded,
   RemoteConfigBanner,
   RemoteConfigInterstitial,
+  AnchorBanner,
   RenderingBanner,
   RenderingInterstitial,
   RenderingRewarded,
@@ -78,6 +83,9 @@ export type {
   RemoteConfigBannerProps,
   RemoteConfigInterstitialProps,
   RemoteConfigInterstitialHandle,
+  AnchorBannerProps,
+  AnchorBannerColor,
+  AnchorBannerColors,
   AudienzzInitStatus,
   Parameters,
   RenderingBannerProps,

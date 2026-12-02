@@ -1,0 +1,164 @@
+/*
+ Copyright 2025 Audienzz AG
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+ http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+
+ */
+
+import React, { Component } from 'react';
+import {
+    findNodeHandle,
+    requireNativeComponent,
+    StyleSheet,
+    UIManager,
+} from 'react-native';
+import type { AnchorBannerProps } from '../../types';
+import {
+    getCurrentPage,
+    pageKeyOf,
+    subscribe as subscribeToPage,
+    unsubscribe as unsubscribeFromPage,
+} from '../../pageRegistry';
+
+const COMPONENT_NAME = 'RNAnchorBanner';
+
+const RNAnchorBannerView = requireNativeComponent<any>(COMPONENT_NAME);
+
+interface AnchorBannerState {
+    isPageActive: boolean;
+}
+
+/**
+ * An ad docked to the bottom (or top) of the screen, above the app's content, like a tab bar.
+ *
+ * Render it on the screen that should show the anchor; it takes no space in your layout. While it
+ * is mounted and its page is the current one, native docks the anchor to the window and makes room
+ * for it:
+ *
+ * - **iOS**: the safe area grows by the anchor's height, so content laid out with the safe area
+ *   (`SafeAreaView`, `useSafeAreaInsets`, a navigator's tab bar) moves above it.
+ * - **Android**: the app's root view shrinks by the anchor's height.
+ *
+ * It follows the page it belongs to like every other banner: when another page is reported it is
+ * removed, and when its page comes back it docks again with a fresh ad. Unmounting removes it.
+ *
+ * Nothing shows while the ad config is not known yet, or when the first request comes back empty.
+ *
+ * @example
+ * ```tsx
+ * <AnchorBanner
+ *   adConfigId="123"
+ *   controlStyle="collapse"
+ *   colors={{ background: { light: '#F2F2F7', dark: '#1C1C1E' } }}
+ * />
+ * ```
+ */
+export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState> {
+    private nativeRef: any;
+
+    state: AnchorBannerState = { isPageActive: true };
+
+    /**
+     * The page this anchor belongs to: the `pageKey` prop, else the page current at mount. `null`
+     * when the app never reports pages; such an anchor stays docked while mounted.
+     */
+    private readonly pageKey: string | null =
+        this.props.pageKey ?? pageKeyOf(getCurrentPage());
+
+    private onPageImpression = (page: string) => {
+        if (this.pageKey == null) {
+            return;
+        }
+        const isPageActive = page === this.pageKey;
+        if (isPageActive !== this.state.isPageActive) {
+            this.setState({ isPageActive });
+        }
+    };
+
+    componentDidMount() {
+        subscribeToPage(this.onPageImpression);
+    }
+
+    componentWillUnmount() {
+        unsubscribeFromPage(this.onPageImpression);
+    }
+
+    /** Collapse (`true`) or expand (`false`) the anchor, as the collapse tab does. */
+    setCollapsed = (collapsed: boolean) => {
+        const handle = findNodeHandle(this.nativeRef);
+        if (handle == null) {
+            return;
+        }
+        UIManager.dispatchViewManagerCommand(
+            handle,
+            // @ts-ignore
+            UIManager.getViewManagerConfig(COMPONENT_NAME).Commands.setCollapsed,
+            [collapsed]
+        );
+    };
+
+    private onAdLoaded = (event: any) => this.props.onAdLoaded?.(event.nativeEvent);
+    private onAdFailedToLoad = (event: any) =>
+        this.props.onAdFailedToLoad?.(event.nativeEvent);
+    private onAdSizeChanged = (event: any) => {
+        const { width, height } = event.nativeEvent;
+        this.props.onAdSizeChanged?.({ width, height });
+    };
+    private onAdClicked = () => this.props.onAdClicked?.();
+    private onAdOpened = () => this.props.onAdOpened?.();
+    private onAdClosed = () => this.props.onAdClosed?.();
+    private onCollapseChanged = (event: any) =>
+        this.props.onCollapseChanged?.(event.nativeEvent.collapsed === true);
+    private onClose = () => this.props.onClose?.();
+
+    render() {
+        // Unmounting the native view while another page is active IS the release: native removes
+        // the anchor and gives the content its space back. Remounting docks it again.
+        if (!this.state.isPageActive) {
+            return null;
+        }
+        const { adConfigId, position, controlStyle, collapsible, colors } = this.props;
+        return (
+            <RNAnchorBannerView
+                ref={(ref: any) => {
+                    this.nativeRef = ref;
+                }}
+                style={styles.placeholder}
+                pointerEvents="none"
+                adConfigId={adConfigId}
+                pageKey={this.pageKey ?? undefined}
+                position={position}
+                controlStyle={controlStyle}
+                collapsible={collapsible}
+                colors={colors}
+                onAdLoaded={this.onAdLoaded}
+                onAdFailedToLoad={this.onAdFailedToLoad}
+                onAdSizeChanged={this.onAdSizeChanged}
+                onAdClicked={this.onAdClicked}
+                onAdOpened={this.onAdOpened}
+                onAdClosed={this.onAdClosed}
+                onCollapseChanged={this.onCollapseChanged}
+                onClose={this.onClose}
+            />
+        );
+    }
+}
+
+const styles = StyleSheet.create({
+    // The anchor itself lives in the window; this view only ties it to the React tree.
+    placeholder: {
+        position: 'absolute',
+        width: 0,
+        height: 0,
+    },
+});

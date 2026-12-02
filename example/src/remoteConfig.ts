@@ -7,4 +7,7 @@ export const REMOTE_CONFIG = {
   fixedBannerId: '46',
   adaptiveBannerId: '48',
   interstitialId: '47',
+  // Publisher 35 has no ANCHORED placement yet: the anchor example docks the 300x250 / 320x50
+  // banner at its served size. An ANCHORED config gets the large anchored size.
+  anchorBannerId: '50',
 } as const;
