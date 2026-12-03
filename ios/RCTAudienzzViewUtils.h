@@ -28,4 +28,9 @@
 /// Prefer the window that actually contains the ad in multi-window apps.
 + (UIViewController *_Nullable)rootViewControllerForView:(UIView *_Nonnull)view;
 
+/// Replaces the app's per-slot key-values on a native ad (`AURemoteConfigBannerView`,
+/// `AURemoteConfigInterstitial`) with `targeting` (key -> list of values; nil clears). A native SDK
+/// without per-slot key-values ignores it, so the bridge runs against older native releases too.
++ (void)applySlotTargeting:(NSDictionary *_Nullable)targeting toOwner:(id _Nullable)owner;
+
 @end

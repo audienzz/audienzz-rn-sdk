@@ -3,6 +3,7 @@ package com.audienzz
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.uimanager.SimpleViewManager
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.uimanager.annotations.ReactProp
 
 class RCTRemoteConfigInterstitialManager : SimpleViewManager<RCTRemoteConfigInterstitialView>() {
@@ -37,6 +38,10 @@ class RCTRemoteConfigInterstitialManager : SimpleViewManager<RCTRemoteConfigInte
 
   @ReactProp(name = "adConfigId")
   fun setAdConfigId(view: RCTRemoteConfigInterstitialView, value: String?) { view.setAdConfigId(value) }
+  @ReactProp(name = "slotTargeting")
+  fun setSlotTargeting(view: RCTRemoteConfigInterstitialView, value: ReadableMap?) {
+    view.setSlotTargeting(SlotTargetingBridge.read(value))
+  }
   @ReactProp(name = "manualControl", defaultBoolean = false)
   fun setManualControl(view: RCTRemoteConfigInterstitialView, value: Boolean) { view.setManualControl(value) }
 }

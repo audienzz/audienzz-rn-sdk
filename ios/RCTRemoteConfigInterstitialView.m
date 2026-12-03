@@ -16,6 +16,7 @@
  */
 
 #import "RCTRemoteConfigInterstitialView.h"
+#import "RCTAudienzzViewUtils.h"
 #import <React/UIView+React.h>
 
 @implementation RCTRemoteConfigInterstitialView {
@@ -77,6 +78,12 @@
   return payload;
 }
 
+- (void)setSlotTargeting:(NSDictionary *)slotTargeting {
+  _slotTargeting = [slotTargeting copy];
+  // Re-read at every load; before the owner exists, createAd applies it.
+  [RCTAudienzzViewUtils applySlotTargeting:_slotTargeting toOwner:self.auRemoteConfigInterstitial];
+}
+
 - (void)createAd {
   if (_disposed) return;
   if ((_appliedConfig == self.adConfigId || [_appliedConfig isEqualToString:self.adConfigId]) &&
@@ -89,6 +96,7 @@
   if (!_requestContext) _requestContext = [AUAdRequestContext new];
   self.auRemoteConfigInterstitial.requestContext = _requestContext;
   self.auRemoteConfigInterstitial.delegate = self;
+  [RCTAudienzzViewUtils applySlotTargeting:self.slotTargeting toOwner:self.auRemoteConfigInterstitial];
   NSUInteger token = _generation;
   __weak typeof(self) weakSelf = self;
   self.auRemoteConfigInterstitial.onPresentationError = ^(NSError *error) {

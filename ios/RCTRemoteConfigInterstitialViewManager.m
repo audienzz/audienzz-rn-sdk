@@ -30,6 +30,7 @@ RCT_EXPORT_MODULE(RNRemoteConfigInterstitial)
 
 RCT_EXPORT_VIEW_PROPERTY(adConfigId, NSString)
 RCT_EXPORT_VIEW_PROPERTY(manualControl, BOOL)
+RCT_EXPORT_VIEW_PROPERTY(slotTargeting, NSDictionary)
 RCT_EXPORT_VIEW_PROPERTY(onAdFailedToShow, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onAdImpression, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onLifecycleEvent, RCTBubblingEventBlock)
