@@ -27,6 +27,8 @@
 // single host view controller, so the native page coordinator can't tell one route's ads from
 // another's by host identity — this key is what it matches on instead.
 @property(nonatomic, copy) NSString *pageKey;
+/// Per-slot key-values (key -> list of values), applied to the owner whenever it changes.
+@property(nonatomic, copy) NSDictionary *slotTargeting;
 @property(nonatomic, copy) RCTBubblingEventBlock onAdSizeChanged;
 
 - (void)reloadIfVisible;

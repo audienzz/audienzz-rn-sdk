@@ -23,6 +23,8 @@
 @interface RCTRemoteConfigInterstitialView : RCTOriginalView <RCTInvalidating>
 @property(nonatomic, copy) NSString *adConfigId;
 @property(nonatomic, assign) BOOL manualControl;
+/// Per-slot key-values (key -> list of values), applied to the owner whenever it changes.
+@property(nonatomic, copy) NSDictionary *slotTargeting;
 @property(nonatomic, strong) AURemoteConfigInterstitial *auRemoteConfigInterstitial;
 @property(nonatomic, copy) RCTBubblingEventBlock onAdLoaded;
 @property(nonatomic, copy) RCTBubblingEventBlock onAdFailedToLoad;

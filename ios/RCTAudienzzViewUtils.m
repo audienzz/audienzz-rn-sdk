@@ -60,6 +60,29 @@
   return nil;
 }
 
++ (void)applySlotTargeting:(NSDictionary *)targeting toOwner:(id)owner {
+  SEL replace = NSSelectorFromString(@"replaceWith:");
+  if (owner == nil || ![owner respondsToSelector:NSSelectorFromString(@"slotTargeting")]) return;
+  id slot = [owner valueForKey:@"slotTargeting"];
+  if (![slot respondsToSelector:replace]) return;
+  // Only string keys with lists of strings reach the SDK; the JS side already normalises.
+  NSMutableDictionary<NSString *, NSArray<NSString *> *> *clean = [NSMutableDictionary new];
+  [targeting enumerateKeysAndObjectsUsingBlock:^(id key, id value, BOOL *stop) {
+    if (![key isKindOfClass:NSString.class]) return;
+    NSArray *list = [value isKindOfClass:NSArray.class] ? value
+                    : ([value isKindOfClass:NSString.class] ? @[ value ] : @[]);
+    NSMutableArray<NSString *> *strings = [NSMutableArray new];
+    for (id item in list) {
+      if ([item isKindOfClass:NSString.class]) [strings addObject:item];
+    }
+    if (strings.count > 0) clean[key] = strings;
+  }];
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Warc-performSelector-leaks"
+  [slot performSelector:replace withObject:clean];
+#pragma clang diagnostic pop
+}
+
 + (UIViewController *)rootViewControllerForView:(UIView *)view {
   return view.window.rootViewController ?: [self currentRootViewController];
 }

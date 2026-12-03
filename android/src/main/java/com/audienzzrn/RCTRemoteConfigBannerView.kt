@@ -36,6 +36,14 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
   // by host identity — this key is what it matches on instead.
   private var pageKey: String? = null
 
+  private var slotTargeting: Map<String, List<String>> = emptyMap()
+
+  /** Applies from the ad's next auction; no reload. A banner built later gets it in loadAd. */
+  fun updateSlotTargeting(value: Map<String, List<String>>) {
+    slotTargeting = value
+    SlotTargetingBridge.apply(remoteConfigBannerView, value)
+  }
+
   fun updatePageKey(value: String?) {
     pageKey = value
     value?.let { remoteConfigBannerView?.setScreen(it) }
@@ -147,6 +155,8 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
 
     addView(bannerView)
     bannerView.requestContext = requestContext
+    // Before the config-driven load, so the first auction already carries them.
+    SlotTargetingBridge.apply(bannerView, slotTargeting)
     remoteConfigBannerView = bannerView
     // Must precede the config-driven load inside AudienzzRemoteBannerView, which is where the ad
     // joins the current page. setScreen stores it as a pending key until the handler exists.

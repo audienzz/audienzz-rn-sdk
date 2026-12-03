@@ -27,6 +27,7 @@ import {
 } from 'react-native';
 import type { ViewStyle } from 'react-native';
 import type { RemoteConfigBannerProps } from '../../types';
+import { normalizeSlotTargeting } from '../../types/RemoteConfig';
 import { getCurrentPage, pageKeyOf } from '../../pageRegistry';
 
 const COMPONENT_NAME = 'RNRemoteConfigBanner';
@@ -166,6 +167,7 @@ export class RemoteConfigBanner extends Component<
                 <RNRemoteConfigBannerView
                     pageKey={this.props.pageKey ?? pageKeyOf(this.page) ?? undefined}
                     {...otherProps}
+                    slotTargeting={normalizeSlotTargeting(this.props.slotTargeting)}
                     adWidth={adWidth}
                     adHeight={adHeight}
                     style={nativeStyle}

@@ -22,6 +22,7 @@ import {
   findNodeHandle,
 } from 'react-native';
 import type { RemoteConfigInterstitialProps } from '../../types';
+import { normalizeSlotTargeting } from '../../types/RemoteConfig';
 import { LINKING_ERROR } from '../../constants';
 
 const ComponentName = 'RNRemoteConfigInterstitial';
@@ -118,6 +119,7 @@ export const RemoteConfigInterstitial = forwardRef<
     <NativeComponent
       ref={nativeRef}
       {...props}
+      slotTargeting={normalizeSlotTargeting(props.slotTargeting)}
       onAdFailedToLoad={
         props.onAdFailedToLoad &&
         ((e: any) => props.onAdFailedToLoad?.(e.nativeEvent))
