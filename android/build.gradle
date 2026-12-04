@@ -25,6 +25,12 @@ apply plugin: "kotlin-android"
 
 if (isNewArchitectureEnabled()) {
   apply plugin: "com.facebook.react"
+  // This library has no codegen specs. Left at its default (the package root), codegen also scans
+  // example/node_modules in this repo and generates other libraries' classes a second time
+  // (FlashList's AutoLayoutViewManagerDelegate -> duplicate class at dex merge).
+  react {
+    jsRootDir = file("../src")
+  }
 }
 
 def getExtOrDefault(name) {
