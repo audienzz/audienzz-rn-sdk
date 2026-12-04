@@ -29,6 +29,7 @@ import StickyAdExample from './components/StickyAdExample';
 import LegacyOriginalView_v0_3_8 from './components/LegacyOriginalView_v0_3_8';
 import TestScreenExample from './components/TestScreenExample';
 import ReloadTabsExample from './components/ReloadTabsExample';
+import ReanimatedStickyExample from './components/ReanimatedStickyExample';
 import { REMOTE_CONFIG } from './remoteConfig';
 
 const REMOTE_CONFIG_ENABLED = true;
@@ -40,7 +41,7 @@ export default function App() {
   const [initializationSlow, setInitializationSlow] = React.useState(false);
   const [initializationAttempt, setInitializationAttempt] = React.useState(0);
   const [screen, setScreen] = React.useState<
-    'main' | 'test' | 'sticky' | 'legacy' | 'reloadTabs'
+    'main' | 'test' | 'sticky' | 'legacy' | 'reloadTabs' | 'reanimatedSticky'
   >('main');
 
   // This app has a hand-rolled router rather than React Navigation, so it drives the SDK's
@@ -196,12 +197,17 @@ export default function App() {
     return <ReloadTabsExample onBack={() => goTo('main')} />;
   }
 
+  if (screen === 'reanimatedSticky') {
+    return <ReanimatedStickyExample onBack={() => goTo('main')} />;
+  }
+
   return REMOTE_CONFIG_ENABLED
     ? RemoteView(
         () => goTo('test'),
         () => goTo('sticky'),
         () => goTo('legacy'),
-        () => goTo('reloadTabs')
+        () => goTo('reloadTabs'),
+        () => goTo('reanimatedSticky')
       )
     : OriginalView(
         () => goTo('test'),
@@ -215,7 +221,8 @@ function RemoteView(
   onOpenTest: () => void,
   onOpenSticky: () => void,
   onOpenLegacy: () => void,
-  onOpenReloadTabs: () => void
+  onOpenReloadTabs: () => void,
+  onOpenReanimatedSticky: () => void
 ) {
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -230,6 +237,11 @@ function RemoteView(
             labelButton="Sticky ad →"
             variant="secondary"
             onPress={onOpenSticky}
+          />
+          <ActionButton
+            labelButton="Sticky ad (FlashList + Reanimated) →"
+            variant="secondary"
+            onPress={onOpenReanimatedSticky}
           />
           <ActionButton
             labelButton="Reload tabs →"

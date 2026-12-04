@@ -1,0 +1,8 @@
+{
+  "name": "audienzz-reanimated",
+  "private": true,
+  "main": "../lib/commonjs/reanimated/index",
+  "module": "../lib/module/reanimated/index",
+  "react-native": "../src/reanimated/index",
+  "types": "../lib/typescript/src/reanimated/index.d.ts"
+}
