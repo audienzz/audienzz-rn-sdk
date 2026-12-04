@@ -21,7 +21,6 @@ import android.content.Context
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.WritableMap
-import com.facebook.react.uimanager.events.RCTEventEmitter
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.rewarded.RewardItem
@@ -38,16 +37,14 @@ class RCTOriginalRewardedView(context: Context) : RCTOriginalView(context) {
   private var reward: RewardItem? = null
 
   fun handleAdLoaded() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdLoaded", null)
+    emitReactEvent("onAdLoaded")
   }
 
   fun handleAdFailedToLoad(loadError: LoadAdError) {
     val error: WritableMap = Arguments.createMap()
     error.putInt("code", loadError.code)
     error.putString("message", loadError.message)
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdFailedToLoad", error)
+    emitReactEvent("onAdFailedToLoad", error)
   }
 
   private fun handleAdClosed(type: String, amount: Int) {
@@ -55,34 +52,29 @@ class RCTOriginalRewardedView(context: Context) : RCTOriginalView(context) {
     event.putString("type", type)
     event.putInt("amount", amount)
 
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdClosed", event)
+    emitReactEvent("onAdClosed", event)
   }
 
   fun handleAdClicked() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdClicked", null)
+    emitReactEvent("onAdClicked")
   }
 
   fun handleAdOpened() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdOpened", null)
+    emitReactEvent("onAdOpened")
   }
 
   private fun handleAdFailedToShow(adError: AdError) {
     val error: WritableMap = Arguments.createMap()
     error.putInt("code", adError.code)
     error.putString("message", adError.message)
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdFailedToShow", error)
+    emitReactEvent("onAdFailedToShow", error)
   }
 
   private fun emitFailedToLoad(code: Int, message: String) {
     val error: WritableMap = Arguments.createMap()
     error.putInt("code", code)
     error.putString("message", message)
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdFailedToLoad", error)
+    emitReactEvent("onAdFailedToLoad", error)
   }
 
   /** What the current rewarded ad was built for; a prop change that keeps it reuses the ad. */
