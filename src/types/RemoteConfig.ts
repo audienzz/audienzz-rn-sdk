@@ -24,6 +24,9 @@ export interface RemoteConfigBannerProps extends AdEvents {
    * drops off-screen rows, conditional rendering) stays the same slot: same `au_slot`, and
    * `hb_refresh_count` goes on counting instead of restarting at 0. Without it, every mount is a new
    * slot. `AudienzzBanner` passes its own `slotKey` here.
+   *
+   * Keep it fixed for the life of the view and use it as the React `key` as well: a list that recycles
+   * cells (FlashList) would otherwise hand this native view to another slot.
    */
   slotKey?: string;
 }
