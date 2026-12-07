@@ -983,12 +983,28 @@ A `RemoteConfigBanner` waits until the slot comes within the prefetch margin bef
 
 > In a `FlatList`, the prefetch distance is usually the setting that matters: the ad component mounts many viewports ahead, so the margin — not the list — decides when the auction starts. If raising it in the ad config does not move the auction earlier, raise the list's `windowSize` / `initialNumToRender` instead.
 
+#### Lists and remounts: `slotKey`
+
+Lists (`FlatList`, `FlashList`) and conditional rendering unmount a banner and mount it again later. Without a `slotKey`, every mount is a new slot to the SDK: the next `au_slot` number and `hb_refresh_count` back to `0`. Give the banner a `slotKey` that names the placement and is unique on the page, and a remount on the same page continues the same slot:
+
+```jsx
+<RemoteConfigBanner
+  key="in-content-3"        // a recycled list cell must not hand this view to another slot
+  slotKey="in-content-3"
+  adConfigId="YOUR_CONFIG_ID"
+  style={{ width: '100%', height: 250 }}
+/>
+```
+
+Keep `slotKey` fixed for the life of the view; use it as the React `key` too, so a list that recycles cells creates a new view for a different slot. `AudienzzBanner` does both with its own `slotKey`.
+
 <details>
 <summary><span>Props:</span></summary>
 
 | Name               | Description                                                | Required | Type                                                    |
 | ------------------ | ---------------------------------------------------------- | :------: | ------------------------------------------------------- |
 | `adConfigId`       | Remote configuration ID for the ad unit.                   | **YES**  | string                                                  |
+| `slotKey`          | Name of this slot, unique on the page. Keeps `au_slot` and `hb_refresh_count` across remounts (see *Lists and remounts*). |    No    | string                                                  |
 | `onAdLoaded`       | Callback when ad is loaded. Returns ad size.               |    No    | onAdLoaded?(size: AdSize): void |
 | `onAdFailedToLoad` | Callback when ad fails to load.                            |    No    | onAdFailedToLoad?(error: {message: string}): void       |
 | `onAdClicked`      | Callback when ad is clicked.                               |    No    | onAdClicked?(): void                                    |

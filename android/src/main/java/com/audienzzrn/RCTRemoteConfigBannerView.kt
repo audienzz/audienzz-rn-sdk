@@ -20,9 +20,22 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
   fun reserveRequestContext() {
     if (requestContextReserved) return
     requestContext = org.audienzz.mobile.targeting.AudienzzAdRequestContext.forSlot(
-      java.util.UUID.randomUUID().toString(), pageKey)
+      requestSlotIdentifier(), pageKey)
     requestContextReserved = true
   }
+
+  // Publisher's name for this slot within its page (see requestSlotIdentifier).
+  private var slotKey: String? = null
+
+  fun updateSlotKey(value: String?) {
+    slotKey = value?.takeIf { it.isNotEmpty() }
+  }
+
+  // The SDK hands back the same request context for the same identifier until the page ends. Keyed
+  // by (page, slotKey), an unmount and remount of one slot is one slot: same au_slot, and
+  // hb_refresh_count continues. Without a slotKey every native view is a slot of its own.
+  private fun requestSlotIdentifier(): String =
+    slotKey?.let { "rn:${pageKey.orEmpty()}:$it" } ?: java.util.UUID.randomUUID().toString()
 
   private var configId: String? = null
   private var loadedConfigId: String? = null

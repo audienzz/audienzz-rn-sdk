@@ -176,6 +176,9 @@ export const AudienzzBanner = React.forwardRef<
         // Explicit, not inherited. A banner added to a retained-but-unfocused screen would
         // otherwise capture the foreground page and be created as if it lived there.
         pageKey={context.page.id}
+        // Native keys the request context by (page, slotKey), so a remount of this slot on the
+        // same page continues its au_slot and hb_refresh_count instead of starting a new slot.
+        slotKey={slotKey}
         style={styles.fill}
         onAdLoaded={onAdLoaded}
         onAdFailedToLoad={onAdFailedToLoad}
