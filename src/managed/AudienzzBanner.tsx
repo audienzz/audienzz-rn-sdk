@@ -176,6 +176,9 @@ export const AudienzzBanner = React.forwardRef<
         // Explicit, not inherited. A banner added to a retained-but-unfocused screen would
         // otherwise capture the foreground page and be created as if it lived there.
         pageKey={context.page.id}
+        // Native keys the request context by (page, slotKey), so a remount of this slot on the
+        // same page continues its au_slot and hb_refresh_count instead of starting a new slot.
+        slotKey={slotKey}
         style={styles.fill}
         onAdLoaded={onAdLoaded}
         onAdFailedToLoad={onAdFailedToLoad}
@@ -194,5 +197,8 @@ export const AudienzzBanner = React.forwardRef<
 
 const styles = StyleSheet.create({
   slot: { width: '100%' },
-  fill: { width: '100%', height: '100%' },
+  // flexGrow, not height '100%': the reserve only has a minHeight, so a percentage height has no
+  // definite parent to resolve against and (old architecture, in lists) ballooned the slot to the
+  // height of the whole list content before the ad reported its size.
+  fill: { width: '100%', flexGrow: 1 },
 });
