@@ -23,6 +23,7 @@ import {
     UIManager,
 } from 'react-native';
 import type { AnchorBannerProps } from '../../types';
+import { normalizeSlotTargeting } from '../../types/RemoteConfig';
 import {
     getCurrentPage,
     pageKeyOf,
@@ -127,7 +128,8 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
         if (!this.state.isPageActive) {
             return null;
         }
-        const { adConfigId, position, controlStyle, collapsible, colors } = this.props;
+        const { adConfigId, position, controlStyle, collapsible, colors, slotTargeting } =
+            this.props;
         return (
             <RNAnchorBannerView
                 ref={(ref: any) => {
@@ -141,6 +143,7 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
                 controlStyle={controlStyle}
                 collapsible={collapsible}
                 colors={colors}
+                slotTargeting={normalizeSlotTargeting(slotTargeting)}
                 onAdLoaded={this.onAdLoaded}
                 onAdFailedToLoad={this.onAdFailedToLoad}
                 onAdSizeChanged={this.onAdSizeChanged}

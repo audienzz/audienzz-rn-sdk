@@ -54,6 +54,8 @@ describe('AnchorBanner', () => {
     expect(props.controlStyle).toBeUndefined();
     expect(props.collapsible).toBeUndefined();
     expect(props.colors).toBeUndefined();
+    // Always sent, so removing the prop clears the keys it set.
+    expect(props.slotTargeting).toEqual({});
     // Takes no space in the app's layout; the anchor itself lives in the window.
     expect(props.style).toMatchObject({
       position: 'absolute',
@@ -77,6 +79,7 @@ describe('AnchorBanner', () => {
           collapsible={false}
           colors={colors}
           pageKey="article-1"
+          slotTargeting={{ position: ' anchor_top ', zone: ['home', ''] }}
         />
       )
     ).props;
@@ -86,6 +89,7 @@ describe('AnchorBanner', () => {
       collapsible: false,
       colors,
       pageKey: 'article-1',
+      slotTargeting: { position: ['anchor_top'], zone: ['home'] },
     });
   });
 

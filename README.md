@@ -1125,6 +1125,7 @@ import { AnchorBanner } from 'audienzz';
 - **Pages:** like other banners it belongs to the page that was current when it mounted (or `pageKey`). When another page is reported it is removed; when its page comes back it docks again with a fresh ad. Unmounting removes it.
 - **Controls:** `collapse` shows a tab that hides the ad and keeps the tab; `close` shows a × that removes the anchor for the rest of the app session; `none` shows no tab. `collapsible` asks Google for a collapsible banner (Google demand only; Google then draws its own button, so the collapse tab is hidden).
 - **Backend:** every prop left out is taken from the ad config's `anchorConfig` (`position`, `control`, `collapsible`, `colors`), then the SDK default. Props you set always win.
+- **Key-values:** `slotTargeting={{ position: 'anchor_bottom' }}` works as on the other banners (see [Per-slot key-values](#per-slot-key-values)). Changing it does not dock the anchor again; it applies from the next auction. On Android it needs a native SDK with `AudienzzAnchoredBannerView.setSlotTargeting` (not released yet); older ones ignore it.
 - Nothing shows while the ad config is not known yet, or when the first request comes back empty. Call `ref.setCollapsed(true | false)` to collapse or expand from code.
 
 **Native dependency:** needs the native SDKs with `AUAnchoredBannerView` / `AudienzzAnchoredBannerView` (not released yet).
@@ -1318,7 +1319,8 @@ await Targeting.setUserLatLng(47.3769, 8.5417);
 ### Per-slot key-values
 
 Key-values for **one** ad (e.g. the third wideboard on the home page) go on the ad itself, as the
-`slotTargeting` prop of `AudienzzBanner`, `RemoteConfigBanner` and `RemoteConfigInterstitial`:
+`slotTargeting` prop of `AudienzzBanner`, `RemoteConfigBanner`, `RemoteConfigInterstitial` and
+`AnchorBanner`:
 
 ```tsx
 <AudienzzBanner adConfigId="118" slotKey="home-wideboard-3"

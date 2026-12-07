@@ -73,6 +73,12 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   [self.anchor setCollapsed:collapsed animated:YES];
 }
 
+- (void)setSlotTargeting:(NSDictionary *)slotTargeting {
+  _slotTargeting = [slotTargeting copy];
+  // No re-dock: the anchor keeps its banner, which uses the keys from its next auction.
+  [RCTAudienzzViewUtils applySlotTargeting:_slotTargeting toOwner:self.anchor.banner];
+}
+
 #pragma mark - Docking
 
 - (void)dockIfPossible {
@@ -122,6 +128,8 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   if (self.pageKey.length > 0) {
     [anchor.banner setScreen:self.pageKey];
   }
+  // Before attach, so the first auction already carries them.
+  [RCTAudienzzViewUtils applySlotTargeting:self.slotTargeting toOwner:anchor.banner];
 
   self.anchor = anchor;
   [anchor attachTo:host];
