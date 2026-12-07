@@ -160,7 +160,8 @@ function ArticleScreen({ route }: { route: { key: string } }) {
 Keep `slotKey` stable and unique within the page; it identifies the placement, not its numeric
 `au_slot` (the SDK assigns that). Reserve the expected height **before** the ad loads;
 `AudienzzBanner` mounts the placeholder, loads and disposes for you. The backend owns lazy loading
-(default `true`), prefetch distance (default `200dp` / `200pt`) and refresh settings.
+(default `true`), prefetch distance (default `0`, i.e. load on reaching the viewport), slot
+clearing and refresh settings — see [Keep ad views mounted](#keep-ad-views-mounted).
 
 The page wrapper binds the banner to its route instance and waits for navigation focus. Retained
 screens and pre-mounted navigator tabs need no extra focus reporting. For custom navigation,
@@ -979,9 +980,27 @@ If adaptive banners are enabled in the remote configuration, and you don't provi
 
 #### When the auction starts
 
-A `RemoteConfigBanner` waits until the slot comes within the prefetch margin before auctioning. Both settings come from the ad config only — `lazyLoad` (default `true`) and `prefetchDistanceDp` (default `200` dp/pt) — so a placement is tuned in the backend, behaves the same on every platform, and changes without an app release. There are no props for them.
+A `RemoteConfigBanner` waits until the slot comes within the prefetch margin before auctioning. Both settings come from the ad config only — `lazyLoad` (default `true`) and `prefetchDistanceDp` (default `0` dp/pt: no prefetch; earlier releases used a hidden `200`) — so a placement is tuned in the backend, behaves the same on every platform, and changes without an app release. There are no props for them.
 
 > In a `FlatList`, the prefetch distance is usually the setting that matters: the ad component mounts many viewports ahead, so the margin — not the list — decides when the auction starts. If raising it in the ad config does not move the auction earlier, raise the list's `windowSize` / `initialNumToRender` instead.
+
+#### Keep ad views mounted
+
+Do not unmount a `RemoteConfigBanner` because it left the screen. Without a `slotKey` (below), every remount is a new slot: a new `au_slot`, `hb_refresh_count` back to 0, a fresh initial auction and often several ad server requests for the same position, which hurts viewability. Let the SDK manage off-screen slots instead, with three optional ad config fields (all off when absent or `null`):
+
+| Ad config field | Effect |
+| --- | --- |
+| `clearDistanceDp` | Beyond this distance from the visible area (dp/pt, either axis) the SDK releases the slot's ad and keeps an empty placeholder of the same height. When the slot comes back within `prefetchDistanceDp` it auctions again **as a refresh of the same slot** (same `au_slot`, `hb_refresh_count` + 1). Must be larger than `prefetchDistanceDp`. |
+| `refreshOnReturnMinSeconds` | A slot that comes back still showing an ad at least this many seconds old is refreshed. |
+| `refreshOnReturnDistanceDp` | How close counts as "back" for the refresh on return. `0` = back in view, after 1 s refresh-eligible; a larger value refreshes before the slot is seen. |
+
+For example, `"prefetchDistanceDp": 700, "clearDistanceDp": 2000, "refreshOnReturnMinSeconds": 30, "refreshOnReturnDistanceDp": 0` loads 700 dp ahead, releases ads more than 2000 dp away and refreshes a returning ad older than 30 s once it is back in view.
+
+These settings work only while the component stays mounted, so check the list as well:
+
+- `FlatList` / `SectionList` unmount cells outside `windowSize` (default 21 viewports). Keep `clearDistanceDp` inside that window, or raise `windowSize`, otherwise the list removes the slot before the SDK can manage it.
+- On Android, `removeClippedSubviews` detaches off-screen cells; set `removeClippedSubviews={false}` on lists that contain ads so prefetch and clear distances are measured.
+- Do not wrap the banner in your own "only render when visible" logic.
 
 #### Lists and remounts: `slotKey`
 
