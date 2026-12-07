@@ -160,7 +160,8 @@ function ArticleScreen({ route }: { route: { key: string } }) {
 Keep `slotKey` stable and unique within the page; it identifies the placement, not its numeric
 `au_slot` (the SDK assigns that). Reserve the expected height **before** the ad loads;
 `AudienzzBanner` mounts the placeholder, loads and disposes for you. The backend owns lazy loading
-(default `true`), prefetch distance (default `200dp` / `200pt`) and refresh settings.
+(default `true`), prefetch distance (default `0`, i.e. load on reaching the viewport), slot
+clearing and refresh settings — see [Keep ad views mounted](#keep-ad-views-mounted).
 
 The page wrapper binds the banner to its route instance and waits for navigation focus. Retained
 screens and pre-mounted navigator tabs need no extra focus reporting. For custom navigation,
@@ -979,9 +980,42 @@ If adaptive banners are enabled in the remote configuration, and you don't provi
 
 #### When the auction starts
 
-A `RemoteConfigBanner` waits until the slot comes within the prefetch margin before auctioning. Both settings come from the ad config only — `lazyLoad` (default `true`) and `prefetchDistanceDp` (default `200` dp/pt) — so a placement is tuned in the backend, behaves the same on every platform, and changes without an app release. There are no props for them.
+A `RemoteConfigBanner` waits until the slot comes within the prefetch margin before auctioning. Both settings come from the ad config only — `lazyLoad` (default `true`) and `prefetchDistanceDp` (default `0` dp/pt: no prefetch; earlier releases used a hidden `200`) — so a placement is tuned in the backend, behaves the same on every platform, and changes without an app release. There are no props for them.
 
 > In a `FlatList`, the prefetch distance is usually the setting that matters: the ad component mounts many viewports ahead, so the margin — not the list — decides when the auction starts. If raising it in the ad config does not move the auction earlier, raise the list's `windowSize` / `initialNumToRender` instead.
+
+#### Keep ad views mounted
+
+Do not unmount a `RemoteConfigBanner` because it left the screen. Without a `slotKey` (below), every remount is a new slot: a new `au_slot`, `hb_refresh_count` back to 0, a fresh initial auction and often several ad server requests for the same position, which hurts viewability. Let the SDK manage off-screen slots instead, with three optional ad config fields (all off when absent or `null`):
+
+| Ad config field | Effect |
+| --- | --- |
+| `clearDistanceDp` | Beyond this distance from the visible area (dp/pt, either axis) the SDK releases the slot's ad and keeps an empty placeholder of the same height. When the slot comes back within `prefetchDistanceDp` it auctions again **as a refresh of the same slot** (same `au_slot`, `hb_refresh_count` + 1). Must be larger than `prefetchDistanceDp`. |
+| `refreshOnReturnMinSeconds` | A slot that comes back still showing an ad at least this many seconds old is refreshed. |
+| `refreshOnReturnDistanceDp` | How close counts as "back" for the refresh on return. `0` = back in view, after 1 s refresh-eligible; a larger value refreshes before the slot is seen. |
+
+For example, `"prefetchDistanceDp": 700, "clearDistanceDp": 2000, "refreshOnReturnMinSeconds": 30, "refreshOnReturnDistanceDp": 0` loads 700 dp ahead, releases ads more than 2000 dp away and refreshes a returning ad older than 30 s once it is back in view.
+
+These settings work only while the component stays mounted, so check the list as well:
+
+- `FlatList` / `SectionList` unmount cells outside `windowSize` (default 21 viewports). Keep `clearDistanceDp` inside that window, or raise `windowSize`, otherwise the list removes the slot before the SDK can manage it.
+- On Android, `removeClippedSubviews` detaches off-screen cells; set `removeClippedSubviews={false}` on lists that contain ads so prefetch and clear distances are measured.
+- Do not wrap the banner in your own "only render when visible" logic.
+
+#### Lists and remounts: `slotKey`
+
+Lists (`FlatList`, `FlashList`) and conditional rendering unmount a banner and mount it again later. Without a `slotKey`, every mount is a new slot to the SDK: the next `au_slot` number and `hb_refresh_count` back to `0`. Give the banner a `slotKey` that names the placement and is unique on the page, and a remount on the same page continues the same slot:
+
+```jsx
+<RemoteConfigBanner
+  key="in-content-3"        // a recycled list cell must not hand this view to another slot
+  slotKey="in-content-3"
+  adConfigId="YOUR_CONFIG_ID"
+  style={{ width: '100%', height: 250 }}
+/>
+```
+
+Keep `slotKey` fixed for the life of the view; use it as the React `key` too, so a list that recycles cells creates a new view for a different slot. `AudienzzBanner` does both with its own `slotKey`.
 
 <details>
 <summary><span>Props:</span></summary>
@@ -989,6 +1023,7 @@ A `RemoteConfigBanner` waits until the slot comes within the prefetch margin bef
 | Name               | Description                                                | Required | Type                                                    |
 | ------------------ | ---------------------------------------------------------- | :------: | ------------------------------------------------------- |
 | `adConfigId`       | Remote configuration ID for the ad unit.                   | **YES**  | string                                                  |
+| `slotKey`          | Name of this slot, unique on the page. Keeps `au_slot` and `hb_refresh_count` across remounts (see *Lists and remounts*). |    No    | string                                                  |
 | `onAdLoaded`       | Callback when ad is loaded. Returns ad size.               |    No    | onAdLoaded?(size: AdSize): void |
 | `onAdFailedToLoad` | Callback when ad fails to load.                            |    No    | onAdFailedToLoad?(error: {message: string}): void       |
 | `onAdClicked`      | Callback when ad is clicked.                               |    No    | onAdClicked?(): void                                    |
@@ -1169,6 +1204,63 @@ function MyScreen() {
 | `enabled`         | Set to `false` to disable sticky behaviour (ad renders in its normal flow position).                                            |    No    | boolean           | `true`  |
 
 > **Tip:** Combine with `smartRefresh={true}` on the inner `OriginalBanner` so that auto-refresh pauses automatically while the ad is scrolled out of the sticky zone.
+
+### FlashList and Reanimated: `AudienzzReanimatedStickyAdWrapper`
+
+`AudienzzStickyAdWrapper` takes its position from `onLayout`, which must be its position in the scroll content. That holds directly inside a `ScrollView` / `FlatList`, but not in a FlashList cell (cells are positioned absolutely, so `onLayout` is relative to the cell), and it needs an RN `Animated.Value`, not a Reanimated shared value.
+
+For those apps, import `AudienzzReanimatedStickyAdWrapper` from `audienzz/reanimated`. It needs `react-native-reanimated` (≥ 3) in the app; apps that don't import `audienzz/reanimated` don't need Reanimated. On every scroll frame it measures on the UI thread where its reserved area is on screen, so it works at any nesting depth and in recycled cells.
+
+```tsx
+import Animated, { useAnimatedRef, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { FlashList } from '@shopify/flash-list';
+import { RemoteConfigBanner } from 'audienzz';
+import { AudienzzReanimatedStickyAdWrapper } from 'audienzz/reanimated';
+
+// Reanimated's createAnimatedComponent, so the list accepts a Reanimated scroll handler.
+const ReanimatedFlashList = Animated.createAnimatedComponent(FlashList);
+
+function Feed({ items }) {
+  const scrollY = useSharedValue(0);
+  const viewportRef = useAnimatedRef<Animated.View>();
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+
+  return (
+    // The sticky line is this view's top edge (+ stickyTopOffset).
+    <Animated.View ref={viewportRef} style={{ flex: 1 }} collapsable={false}>
+      <ReanimatedFlashList
+        data={items}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        estimatedItemSize={120}
+        renderItem={({ item }) =>
+          item.type === 'ad' ? (
+            <AudienzzReanimatedStickyAdWrapper scrollY={scrollY} viewportRef={viewportRef} adConfigId="YOUR_CONFIG_ID">
+              <RemoteConfigBanner
+                key={item.slotKey}
+                slotKey={item.slotKey}
+                adConfigId="YOUR_CONFIG_ID"
+                style={{ width: 300, height: 250 }}
+              />
+            </AudienzzReanimatedStickyAdWrapper>
+          ) : (
+            <Article item={item} />
+          )
+        }
+      />
+    </Animated.View>
+  );
+}
+```
+
+Props are the same as `AudienzzStickyAdWrapper`, except:
+
+| Name          | Description | Required | Type |
+| ------------- | ----------- | :------: | ---- |
+| `scrollY`     | The list's scroll offset as a Reanimated shared value (`useAnimatedScrollHandler`, `useScrollViewOffset`, or the value a header animation already uses). Only used to know when to re-check the position. | **YES** | `SharedValue<number>` |
+| `viewportRef` | Animated ref of a view whose top edge is the top of the scroll viewport (the list, or an `Animated.View` around it). `stickyTopOffset` counts from that edge. Without it, it counts from the top of the window. | No | `AnimatedRef` |
 
 ## Targeting
 

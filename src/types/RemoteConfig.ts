@@ -24,6 +24,18 @@ export interface RemoteConfigBannerProps extends AdEvents {
    * here wins over the same key from the ad config. Takes effect from the ad's next auction.
    */
   slotTargeting?: SlotTargeting;
+  /**
+   * Stable name for this slot within its page, e.g. `"in-content-3"`. Must be unique on the page.
+   *
+   * With it, a banner that is unmounted and mounted again on the same page (a list that recycles or
+   * drops off-screen rows, conditional rendering) stays the same slot: same `au_slot`, and
+   * `hb_refresh_count` goes on counting instead of restarting at 0. Without it, every mount is a new
+   * slot. `AudienzzBanner` passes its own `slotKey` here.
+   *
+   * Keep it fixed for the life of the view and use it as the React `key` as well: a list that recycles
+   * cells (FlashList) would otherwise hand this native view to another slot.
+   */
+  slotKey?: string;
 }
 
 export interface RemoteConfigInterstitialProps

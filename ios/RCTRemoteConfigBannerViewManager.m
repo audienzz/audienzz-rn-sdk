@@ -29,6 +29,7 @@ RCT_EXPORT_MODULE(RNRemoteConfigBanner)
 }
 
 RCT_EXPORT_VIEW_PROPERTY(pageKey, NSString)
+RCT_EXPORT_VIEW_PROPERTY(slotKey, NSString)
 RCT_EXPORT_VIEW_PROPERTY(adConfigId, NSString)
 RCT_EXPORT_VIEW_PROPERTY(slotTargeting, NSDictionary)
 RCT_EXPORT_VIEW_PROPERTY(onAdLoaded, RCTBubblingEventBlock)

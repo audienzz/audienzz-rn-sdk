@@ -70,11 +70,19 @@
   if (self.propsChanged) {
     // Reserve in React's mount order, before asynchronous configuration/setup work.
     if (!_requestContext) {
-      _requestContext = [AUAdRequestContext forSlot:NSUUID.UUID.UUIDString pageKey:self.pageKey];
+      _requestContext = [AUAdRequestContext forSlot:[self requestSlotIdentifier] pageKey:self.pageKey];
     }
     [self createAd];
   }
   self.propsChanged = NO;
+}
+
+// The SDK hands back the same request context for the same identifier until the page ends. Keyed by
+// (page, slotKey), an unmount and remount of one slot is one slot: same au_slot, and
+// hb_refresh_count continues. Without a slotKey every native view is a slot of its own.
+- (NSString *)requestSlotIdentifier {
+  if (self.slotKey.length == 0) return NSUUID.UUID.UUIDString;
+  return [NSString stringWithFormat:@"rn:%@:%@", self.pageKey ?: @"", self.slotKey];
 }
 
 - (void)createAd {

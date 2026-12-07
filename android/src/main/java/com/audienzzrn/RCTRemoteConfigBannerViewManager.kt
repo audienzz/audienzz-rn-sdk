@@ -21,6 +21,11 @@ class RCTRemoteConfigBannerViewManager : SimpleViewManager<RCTRemoteConfigBanner
     view.updatePageKey(value)
   }
 
+  @ReactProp(name = "slotKey")
+  fun setSlotKey(view: RCTRemoteConfigBannerView, value: String?) {
+    view.updateSlotKey(value)
+  }
+
   @ReactProp(name = "adConfigId")
   fun setAdConfigId(view: RCTRemoteConfigBannerView, value: String) {
     view.updateConfigId(value)

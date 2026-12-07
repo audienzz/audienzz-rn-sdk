@@ -70,6 +70,25 @@ describe('managed RemoteBanner integration', () => {
     expect(natives(tree)[0]!.props.pageKey).toBe(activated[0]!.id);
   });
 
+  it('sends its slotKey to native, so a remount on the same page stays the same slot', () => {
+    // Native keys the request context by (pageKey, slotKey): same au_slot after a remount, and
+    // hb_refresh_count continues. Without the prop every native view would be a new slot.
+    const page = (show: boolean) => (
+      <AudienzzPage name="article">
+        {show ? <AudienzzBanner adConfigId="46" slotKey="in-content-3" /> : null}
+      </AudienzzPage>
+    );
+    const tree = render(page(true));
+    const first = natives(tree)[0]!.props;
+    act(() => tree.update(page(false)));
+    expect(natives(tree)).toHaveLength(0);
+    act(() => tree.update(page(true)));
+    const second = natives(tree)[0]!.props;
+    expect(first.slotKey).toBe('in-content-3');
+    expect(second.slotKey).toBe(first.slotKey);
+    expect(second.pageKey).toBe(first.pageKey);
+  });
+
   it('gives two managed routes with one screen name separate pages', () => {
     // Unique by default for MANAGED pages. Legacy pageImpression(name) keeps name identity so a
     // repeat report still refreshes rather than releases — compatibility is preserved at the old

@@ -30,6 +30,9 @@ Refreshing that slot does not change the first slot's counter. Another `pageImpr
 - Two ad instances using the same configuration are two slots. A retained RemoteBanner owner,
   managed Flutter banner, or React Native view shares its context with its replacement native
   ads. A wholly new banner owner is a new slot.
+- React Native: a `RemoteConfigBanner` with a `slotKey` (always the case for `AudienzzBanner`) is
+  keyed by `(page, slotKey)`. Unmounted and mounted again on the same page, it is the same slot:
+  same `au_slot`, and `hb_refresh_count` continues. Without a `slotKey`, each mount is a new slot.
 - Interstitials do not reserve banner numbers and omit `au_slot` from their requests, including
   any stale/publisher value under that reserved name. Their own `hb_refresh_count` still advances
   per admitted request and resets on a new page impression. A retained Flutter interstitial

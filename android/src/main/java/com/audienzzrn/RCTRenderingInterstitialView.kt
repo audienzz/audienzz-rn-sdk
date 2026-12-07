@@ -21,7 +21,6 @@ import android.content.Context
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.WritableMap
-import com.facebook.react.uimanager.events.RCTEventEmitter
 import org.audienzz.mobile.AudienzzAdSize
 import org.audienzz.mobile.api.exceptions.AudienzzAdException
 import org.audienzz.mobile.api.rendering.AudienzzInterstitialAdUnit
@@ -37,31 +36,26 @@ class RCTRenderingInterstitialView(context: Context) : RCTOriginalView(context) 
   private var auInterstitialView: AudienzzInterstitialAdUnit? = null
 
   fun handleAdLoaded() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdLoaded", null)
+    emitReactEvent("onAdLoaded")
   }
 
   fun handleAdClicked() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdClicked", null)
+    emitReactEvent("onAdClicked")
   }
 
   fun handleAdOpened() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdOpened", null)
+    emitReactEvent("onAdOpened")
   }
 
   fun handleAdClosed() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdClosed", null)
+    emitReactEvent("onAdClosed")
   }
 
   fun handleAdFailedToLoad(loadError: AudienzzAdException?) {
     val error: WritableMap = Arguments.createMap()
     error.putInt("code", 0)
     error.putString("message", loadError?.message)
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdFailedToLoad", error)
+    emitReactEvent("onAdFailedToLoad", error)
   }
 
   override fun createAd() {

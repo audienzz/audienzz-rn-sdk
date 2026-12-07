@@ -19,9 +19,7 @@ package com.audienzz
 
 import android.content.Context
 import com.facebook.react.bridge.Arguments
-import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.WritableMap
-import com.facebook.react.uimanager.events.RCTEventEmitter
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.LoadAdError
 import org.audienzz.mobile.AudienzzAdSize
@@ -79,31 +77,26 @@ class RCTOriginalBannerView(context: Context) : RCTOriginalView(context) {
     val size: WritableMap = Arguments.createMap()
     size.putInt("width", adSize.width)
     size.putInt("height", adSize.height)
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdLoaded", size)
+    emitReactEvent("onAdLoaded", size)
   }
 
   fun handleAdClicked() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdClicked", null)
+    emitReactEvent("onAdClicked")
   }
 
   fun handleAdOpened() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdOpened", null)
+    emitReactEvent("onAdOpened")
   }
 
   fun handleAdClosed() {
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdClosed", null)
+    emitReactEvent("onAdClosed")
   }
 
   fun handleAdFailedToLoad(loadError: LoadAdError) {
     val error: WritableMap = Arguments.createMap()
     error.putInt("code", loadError.code)
     error.putString("message", loadError.message)
-    (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdFailedToLoad", error)
+    emitReactEvent("onAdFailedToLoad", error)
     // Deliberately no refresh stop here. This is a GAM load failure, not a publisher decision, and
     // stopping on it would be indistinguishable from stopAutoRefresh() — nothing but an explicit
     // resume would ever clear it, so one transient ad-server error killed the slot for good. The
