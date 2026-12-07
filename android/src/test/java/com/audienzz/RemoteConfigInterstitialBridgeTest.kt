@@ -34,7 +34,7 @@ class RemoteConfigInterstitialBridgeTest {
     every { Arguments.createMap() } answers { JavaOnlyMap() }
     context = spyk(BridgeReactContext(RuntimeEnvironment.getApplication()))
     emitter = mockk(relaxed = true)
-    every { context.getJSModule(RCTEventEmitter::class.java) } returns emitter
+    routeReactEventsTo(emitter)
     every { context.currentActivity } returns null
     ad = mockk(relaxed = true)
     view = RCTRemoteConfigInterstitialView(context)

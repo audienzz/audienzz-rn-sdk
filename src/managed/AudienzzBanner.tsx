@@ -197,5 +197,8 @@ export const AudienzzBanner = React.forwardRef<
 
 const styles = StyleSheet.create({
   slot: { width: '100%' },
-  fill: { width: '100%', height: '100%' },
+  // flexGrow, not height '100%': the reserve only has a minHeight, so a percentage height has no
+  // definite parent to resolve against and (old architecture, in lists) ballooned the slot to the
+  // height of the whole list content before the ad reported its size.
+  fill: { width: '100%', flexGrow: 1 },
 });

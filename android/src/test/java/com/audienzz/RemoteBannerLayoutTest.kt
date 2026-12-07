@@ -4,7 +4,6 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import com.facebook.react.bridge.*
-import com.facebook.react.uimanager.events.RCTEventEmitter
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.admanager.AdManagerAdView
@@ -30,7 +29,7 @@ class RemoteBannerLayoutTest {
     mockkStatic(Arguments::class)
     every { Arguments.createMap() } answers { JavaOnlyMap() }
     val context = spyk(BridgeReactContext(RuntimeEnvironment.getApplication()))
-    every { context.getJSModule(RCTEventEmitter::class.java) } returns mockk(relaxed = true)
+    routeReactEventsTo(mockk(relaxed = true))
     view = RCTRemoteConfigBannerView(context)
     view.updateConfigId("46")
   }
