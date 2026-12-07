@@ -55,6 +55,12 @@
   return self;
 }
 
+- (void)setSlotTargeting:(NSDictionary *)slotTargeting {
+  _slotTargeting = [slotTargeting copy];
+  // Applies from the ad's next auction; no reload. Before the owner exists, internalCreateAd applies it.
+  [RCTAudienzzViewUtils applySlotTargeting:_slotTargeting toOwner:self.auRemoteConfigBannerView];
+}
+
 - (void)setAdConfigId:(NSString *)adConfigId {
   _adConfigId = adConfigId;
   self.propsChanged = YES;
@@ -120,6 +126,8 @@
     if (!_requestContext) _requestContext = [AUAdRequestContext new];
     self.auRemoteConfigBannerView.requestContext = _requestContext;
     self.loadedAdConfigId = self.adConfigId;
+    // Before loadIn:, so the first auction already carries them.
+    [RCTAudienzzViewUtils applySlotTargeting:self.slotTargeting toOwner:self.auRemoteConfigBannerView];
     // React Native sizes this view (Yoga, from onAdSizeChanged below), so the SDK must constrain
     // only the banner inside it. Older SDKs lack the switch and keep their container constraints.
     if ([self.auRemoteConfigBannerView respondsToSelector:@selector(setHostSizesContainer:)]) {

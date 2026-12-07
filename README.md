@@ -1290,6 +1290,22 @@ await Targeting.setGdprConsentString('your-consent-string');
 await Targeting.setUserLatLng(47.3769, 8.5417);
 ```
 
+### Per-slot key-values
+
+Key-values for **one** ad (e.g. the third wideboard on the home page) go on the ad itself, as the
+`slotTargeting` prop of `AudienzzBanner`, `RemoteConfigBanner` and `RemoteConfigInterstitial`:
+
+```tsx
+<AudienzzBanner adConfigId="118" slotKey="home-wideboard-3"
+  slotTargeting={{ position: 'wideboard_3', zone: ['home', 'top'] }} />
+```
+
+They are sent with every auction to GAM and Prebid next to the global ones (a slot key overrides a
+global key of the same name for that ad). Changing the prop does not rebuild the ad; it applies from
+the next auction. A remote ad also takes key-values from its ad config's `targeting` object; a key in
+the prop wins. Needs native SDKs with per-slot key-values (not yet released);
+older ones ignore the prop. See `docs/ad-request-targeting.md`.
+
 ### Available Methods
 
 #### User & App Keywords

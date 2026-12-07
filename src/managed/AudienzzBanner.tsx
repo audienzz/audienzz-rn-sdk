@@ -19,7 +19,7 @@ import { StyleSheet, View } from 'react-native';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { logDiagnostic } from '../diagnostics';
 import { RemoteConfigBanner } from '../ads/original/RemoteConfigBanner';
-import type { AdSize } from '../types';
+import type { AdSize, SlotTargeting } from '../types';
 import { useAudienzzPage } from './AudienzzPage';
 
 export interface AudienzzBannerProps {
@@ -38,6 +38,12 @@ export interface AudienzzBannerProps {
    * expect to avoid a visible reflow.
    */
   placeholderHeight?: number;
+  /**
+   * Key-values for this slot only, e.g. `{ position: 'wideboard_3' }`. See
+   * `RemoteConfigBannerProps.slotTargeting`. Changing it does not rebuild the slot; it applies from
+   * the next auction.
+   */
+  slotTargeting?: SlotTargeting;
   style?: StyleProp<ViewStyle>;
   onAdLoaded?(size: AdSize): void;
   onAdFailedToLoad?(error: { message: string }): void;
@@ -81,6 +87,7 @@ export const AudienzzBanner = React.forwardRef<
   adConfigId,
   slotKey,
   placeholderHeight = 250,
+  slotTargeting,
   style,
   onAdLoaded,
   onAdFailedToLoad,
@@ -176,6 +183,7 @@ export const AudienzzBanner = React.forwardRef<
         // Explicit, not inherited. A banner added to a retained-but-unfocused screen would
         // otherwise capture the foreground page and be created as if it lived there.
         pageKey={context.page.id}
+        slotTargeting={slotTargeting}
         // Native keys the request context by (page, slotKey), so a remount of this slot on the
         // same page continues its au_slot and hb_refresh_count instead of starting a new slot.
         slotKey={slotKey}

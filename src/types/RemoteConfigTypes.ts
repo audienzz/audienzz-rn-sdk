@@ -81,6 +81,8 @@ export interface RemoteAdConfiguration {
     config: AdConfig;
     gamConfig: GamConfig;
     prebidConfig: PrebidConfig;
+    /** Key-values for this placement, sent with every auction (proposed backend field). */
+    targeting?: Record<string, string | string[]>;
 }
 
 export interface PrebidServer {
