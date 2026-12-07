@@ -55,6 +55,12 @@
   return self;
 }
 
+- (void)setSlotTargeting:(NSDictionary *)slotTargeting {
+  _slotTargeting = [slotTargeting copy];
+  // Applies from the ad's next auction; no reload. Before the owner exists, internalCreateAd applies it.
+  [RCTAudienzzViewUtils applySlotTargeting:_slotTargeting toOwner:self.auRemoteConfigBannerView];
+}
+
 - (void)setAdConfigId:(NSString *)adConfigId {
   _adConfigId = adConfigId;
   self.propsChanged = YES;
@@ -64,11 +70,19 @@
   if (self.propsChanged) {
     // Reserve in React's mount order, before asynchronous configuration/setup work.
     if (!_requestContext) {
-      _requestContext = [AUAdRequestContext forSlot:NSUUID.UUID.UUIDString pageKey:self.pageKey];
+      _requestContext = [AUAdRequestContext forSlot:[self requestSlotIdentifier] pageKey:self.pageKey];
     }
     [self createAd];
   }
   self.propsChanged = NO;
+}
+
+// The SDK hands back the same request context for the same identifier until the page ends. Keyed by
+// (page, slotKey), an unmount and remount of one slot is one slot: same au_slot, and
+// hb_refresh_count continues. Without a slotKey every native view is a slot of its own.
+- (NSString *)requestSlotIdentifier {
+  if (self.slotKey.length == 0) return NSUUID.UUID.UUIDString;
+  return [NSString stringWithFormat:@"rn:%@:%@", self.pageKey ?: @"", self.slotKey];
 }
 
 - (void)createAd {
@@ -112,6 +126,8 @@
     if (!_requestContext) _requestContext = [AUAdRequestContext new];
     self.auRemoteConfigBannerView.requestContext = _requestContext;
     self.loadedAdConfigId = self.adConfigId;
+    // Before loadIn:, so the first auction already carries them.
+    [RCTAudienzzViewUtils applySlotTargeting:self.slotTargeting toOwner:self.auRemoteConfigBannerView];
     // React Native sizes this view (Yoga, from onAdSizeChanged below), so the SDK must constrain
     // only the banner inside it. Older SDKs lack the switch and keep their container constraints.
     if ([self.auRemoteConfigBannerView respondsToSelector:@selector(setHostSizesContainer:)]) {

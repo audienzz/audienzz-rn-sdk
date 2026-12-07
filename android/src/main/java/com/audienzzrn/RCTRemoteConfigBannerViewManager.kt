@@ -3,6 +3,7 @@ package com.audienzz
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.uimanager.SimpleViewManager
 import com.facebook.react.uimanager.ThemedReactContext
+import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.uimanager.annotations.ReactProp
 
 class RCTRemoteConfigBannerViewManager : SimpleViewManager<RCTRemoteConfigBannerView>() {
@@ -20,9 +21,19 @@ class RCTRemoteConfigBannerViewManager : SimpleViewManager<RCTRemoteConfigBanner
     view.updatePageKey(value)
   }
 
+  @ReactProp(name = "slotKey")
+  fun setSlotKey(view: RCTRemoteConfigBannerView, value: String?) {
+    view.updateSlotKey(value)
+  }
+
   @ReactProp(name = "adConfigId")
   fun setAdConfigId(view: RCTRemoteConfigBannerView, value: String) {
     view.updateConfigId(value)
+  }
+
+  @ReactProp(name = "slotTargeting")
+  fun setSlotTargeting(view: RCTRemoteConfigBannerView, value: ReadableMap?) {
+    view.updateSlotTargeting(SlotTargetingBridge.read(value))
   }
 
   @ReactProp(name = "adWidth", defaultInt = 0)

@@ -5,9 +5,7 @@ import android.util.Log
 import android.view.Gravity
 import android.widget.FrameLayout
 import com.facebook.react.bridge.Arguments
-import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.WritableMap
-import com.facebook.react.uimanager.events.RCTEventEmitter
 import com.google.android.gms.ads.AdListener
 import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.LoadAdError
@@ -22,9 +20,22 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
   fun reserveRequestContext() {
     if (requestContextReserved) return
     requestContext = org.audienzz.mobile.targeting.AudienzzAdRequestContext.forSlot(
-      java.util.UUID.randomUUID().toString(), pageKey)
+      requestSlotIdentifier(), pageKey)
     requestContextReserved = true
   }
+
+  // Publisher's name for this slot within its page (see requestSlotIdentifier).
+  private var slotKey: String? = null
+
+  fun updateSlotKey(value: String?) {
+    slotKey = value?.takeIf { it.isNotEmpty() }
+  }
+
+  // The SDK hands back the same request context for the same identifier until the page ends. Keyed
+  // by (page, slotKey), an unmount and remount of one slot is one slot: same au_slot, and
+  // hb_refresh_count continues. Without a slotKey every native view is a slot of its own.
+  private fun requestSlotIdentifier(): String =
+    slotKey?.let { "rn:${pageKey.orEmpty()}:$it" } ?: java.util.UUID.randomUUID().toString()
 
   private var configId: String? = null
   private var loadedConfigId: String? = null
@@ -35,6 +46,14 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
   // single host Activity, so the native page coordinator can't tell one route's ads from another's
   // by host identity — this key is what it matches on instead.
   private var pageKey: String? = null
+
+  private var slotTargeting: Map<String, List<String>> = emptyMap()
+
+  /** Applies from the ad's next auction; no reload. A banner built later gets it in loadAd. */
+  fun updateSlotTargeting(value: Map<String, List<String>>) {
+    slotTargeting = value
+    SlotTargetingBridge.apply(remoteConfigBannerView, value)
+  }
 
   fun updatePageKey(value: String?) {
     pageKey = value
@@ -147,6 +166,8 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
 
     addView(bannerView)
     bannerView.requestContext = requestContext
+    // Before the config-driven load, so the first auction already carries them.
+    SlotTargetingBridge.apply(bannerView, slotTargeting)
     remoteConfigBannerView = bannerView
     // Must precede the config-driven load inside AudienzzRemoteBannerView, which is where the ad
     // joins the current page. setScreen stores it as a pending key until the handler exists.
@@ -227,9 +248,7 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
         size.putInt("height", 0)
     }
 
-    (context as ReactContext)
-      .getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdLoaded", size)
+    emitReactEvent("onAdLoaded", size)
   }
 
   /**
@@ -252,36 +271,26 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
     val size: WritableMap = Arguments.createMap()
     size.putInt("width", adSize.width)
     size.putInt("height", adSize.height)
-    (context as ReactContext)
-      .getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdSizeChanged", size)
+    emitReactEvent("onAdSizeChanged", size)
   }
 
   private fun handleAdFailed(message: String) {
     val error: WritableMap = Arguments.createMap()
     error.putString("message", message)
 
-    (context as ReactContext)
-      .getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdFailedToLoad", error)
+    emitReactEvent("onAdFailedToLoad", error)
   }
 
   private fun handleAdClicked() {
-    (context as ReactContext)
-      .getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdClicked", null)
+    emitReactEvent("onAdClicked")
   }
 
   private fun handleAdOpened() {
-      (context as ReactContext)
-          .getJSModule(RCTEventEmitter::class.java)
-          .receiveEvent(id, "onAdOpened", null)
+      emitReactEvent("onAdOpened")
   }
 
   private fun handleAdClosed() {
-    (context as ReactContext)
-      .getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, "onAdClosed", null)
+    emitReactEvent("onAdClosed")
   }
 
   companion object {

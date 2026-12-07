@@ -30,6 +30,9 @@ Refreshing that slot does not change the first slot's counter. Another `pageImpr
 - Two ad instances using the same configuration are two slots. A retained RemoteBanner owner,
   managed Flutter banner, or React Native view shares its context with its replacement native
   ads. A wholly new banner owner is a new slot.
+- React Native: a `RemoteConfigBanner` with a `slotKey` (always the case for `AudienzzBanner`) is
+  keyed by `(page, slotKey)`. Unmounted and mounted again on the same page, it is the same slot:
+  same `au_slot`, and `hb_refresh_count` continues. Without a `slotKey`, each mount is a new slot.
 - Interstitials do not reserve banner numbers and omit `au_slot` from their requests, including
   any stale/publisher value under that reserved name. Their own `hb_refresh_count` still advances
   per admitted request and resets on a new page impression. A retained Flutter interstitial
@@ -82,6 +85,21 @@ Prebid then adds its bid keys (`hb_pb`, `hb_bidder`, …). On iOS, Prebid first 
 removed except the bid keys Prebid set in that auction. On Android, Prebid only removes keys it set
 itself. Either way, a publisher key survives Prebid, and a Prebid bid key wins on its own name — a
 publisher key cannot fake a bid. Avoid naming your own keys after Prebid's bid keywords.
+
+## Per-slot key-values
+
+A key-value for **one** slot, such as `position = wideboard_3`, is the `slotTargeting` prop of
+`AudienzzBanner`, `RemoteConfigBanner` and `RemoteConfigInterstitial` (`{ key: string | string[] }`).
+The native SDKs send it with every auction:
+
+- **GAM**: over global targeting, under the SDK's keys.
+- **Prebid**: in `app.content.keywords`, combined with the global key-values (Prebid replaces that
+  string per ad unit instead of merging it), e.g. `department=accueil,position=wideboard_3`.
+
+Remote ads also read a top-level `targeting` object from their ad config (a proposed
+ws-sdk-config field); a key from the prop wins. Removing the prop clears the keys it set. Native
+SDKs without per-slot key-values ignore the prop. Whether Xandr matches its line-item key-values on
+`app.content.keywords` in app requests is not yet confirmed.
 
 ## Internal extension point
 

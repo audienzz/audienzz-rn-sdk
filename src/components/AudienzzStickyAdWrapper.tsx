@@ -1,13 +1,7 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { Animated, View } from 'react-native';
 import type { LayoutChangeEvent } from 'react-native';
-import { Audienzz } from '../RNAudienzz';
+import { useStickyConfig } from './useStickyConfig';
 
 export interface AudienzzStickyAdWrapperProps {
   /** The ad component to wrap. */
@@ -53,9 +47,6 @@ export interface AudienzzStickyAdWrapperProps {
   adConfigId?: string;
 }
 
-const DEFAULT_MAX_HEIGHT = 600;
-const DEFAULT_STICKY_TOP_OFFSET = 0;
-
 /**
  * Wraps an ad component and keeps it sticky within a reserved area as the user scrolls.
  *
@@ -65,6 +56,10 @@ const DEFAULT_STICKY_TOP_OFFSET = 0;
  *
  * The sticky behaviour mirrors the iOS `AUStickyAdWrapperView` and Flutter
  * `AudienzzStickyAdWrapper` widget.
+ *
+ * Needs the wrapper's `onLayout` position to be its position in the scroll content, so place it
+ * directly in a `ScrollView` / `FlatList` content. In a FlashList cell, or with a Reanimated scroll
+ * value, use `AudienzzReanimatedStickyAdWrapper` from `audienzz/reanimated` instead.
  *
  * @example
  * ```tsx
@@ -97,45 +92,10 @@ export function AudienzzStickyAdWrapper({
   enabled = true,
   adConfigId,
 }: AudienzzStickyAdWrapperProps): React.JSX.Element {
-  // Effective values: publisher override → remote config → SDK default.
-  // Initialised to the publisher value or default; updated from remote config on mount.
-  const [effectiveMaxHeight, setEffectiveMaxHeight] = useState(
-    maxHeight ?? DEFAULT_MAX_HEIGHT,
-  );
-  const [effectiveStickyTopOffset, setEffectiveStickyTopOffset] = useState(
-    stickyTopOffset ?? DEFAULT_STICKY_TOP_OFFSET,
-  );
-
-  // Fetch remote config values on mount when adConfigId is provided.
-  // Publisher props (maxHeight / stickyTopOffset) always win — we only apply remote
-  // values for props the publisher left undefined.
-  useEffect(() => {
-    if (!adConfigId) return;
-    Audienzz.getStickyConfig(adConfigId)
-      .then((config) => {
-        if (maxHeight === undefined) {
-          setEffectiveMaxHeight(config.maxHeight);
-        }
-        if (stickyTopOffset === undefined) {
-          setEffectiveStickyTopOffset(config.stickyTopOffset);
-        }
-      })
-      .catch(() => {
-        // Remote config unavailable — keep current effective values (defaults or publisher overrides).
-      });
-  // adConfigId is intentionally the only dependency: we only re-fetch when it changes.
-  // maxHeight / stickyTopOffset are read from the closure at the time the effect runs.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [adConfigId]);
-
-  // Sync publisher prop changes into effective values immediately (publisher wins).
-  useEffect(() => {
-    if (maxHeight !== undefined) setEffectiveMaxHeight(maxHeight);
-  }, [maxHeight]);
-
-  useEffect(() => {
-    if (stickyTopOffset !== undefined) setEffectiveStickyTopOffset(stickyTopOffset);
-  }, [stickyTopOffset]);
+  const {
+    maxHeight: effectiveMaxHeight,
+    stickyTopOffset: effectiveStickyTopOffset,
+  } = useStickyConfig(adConfigId, maxHeight, stickyTopOffset);
 
   // Animated.Value instead of state: setValue() updates the value without
   // triggering a re-render or recreating the interpolation chain, so there

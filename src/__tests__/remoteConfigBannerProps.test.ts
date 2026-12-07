@@ -40,17 +40,17 @@ const declaredProps = (() => {
 
 describe('RemoteConfigBanner native props', () => {
   it('declares the props this test knows the component relies on', () => {
-    expect(declaredProps).toEqual(expect.arrayContaining(['adConfigId', 'pageKey']));
+    expect(declaredProps).toEqual(expect.arrayContaining(['adConfigId', 'pageKey', 'slotKey']));
   });
 
-  it.each(['adConfigId', 'pageKey'])(
+  it.each(['adConfigId', 'pageKey', 'slotKey'])(
     '"%s" is exported by the iOS view manager',
     (prop) => {
       expect(iosProps.has(prop)).toBe(true);
     }
   );
 
-  it.each(['adConfigId', 'pageKey'])(
+  it.each(['adConfigId', 'pageKey', 'slotKey'])(
     '"%s" is exported by the Android view manager',
     (prop) => {
       expect(androidProps.has(prop)).toBe(true);

@@ -4,7 +4,6 @@ import android.content.Context
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.WritableMap
-import com.facebook.react.uimanager.events.RCTEventEmitter
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.LoadAdError
 import org.audienzz.mobile.AudienzzRemoteConfigInterstitial
@@ -31,9 +30,16 @@ class RCTRemoteConfigInterstitialView(context: Context) : RCTOriginalView(contex
   fun setAdConfigId(value: String?) { adConfigId = value }
   fun setManualControl(value: Boolean) { manualControl = value }
 
+  private var slotTargeting: Map<String, List<String>> = emptyMap()
+
+  /** Re-read by the native ad at every load; an ad created later gets it on creation. */
+  fun setSlotTargeting(value: Map<String, List<String>>) {
+    slotTargeting = value
+    SlotTargetingBridge.apply(remoteInterstitial, value)
+  }
+
   private fun emit(name: String, payload: WritableMap? = null) {
-    if (!disposed) (context as ReactContext).getJSModule(RCTEventEmitter::class.java)
-      .receiveEvent(id, name, payload)
+    if (!disposed) emitReactEvent(name, payload)
   }
 
   private fun error(name: String, code: Int, message: String, domain: String) {
@@ -94,6 +100,7 @@ class RCTRemoteConfigInterstitialView(context: Context) : RCTOriginalView(contex
     // manualControl == false means "prefetch and show as soon as this component mounts": the
     // convenience form, spelled out rather than hidden behind a load that sometimes presents.
     remoteInterstitial?.requestContext = requestContext
+    SlotTargetingBridge.apply(remoteInterstitial, slotTargeting)
     if (!manualControl) remoteInterstitial?.prefetchAndShow()
   }
 

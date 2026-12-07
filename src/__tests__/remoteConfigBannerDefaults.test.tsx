@@ -1,6 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { RemoteConfigBanner } from '../ads/original/RemoteConfigBanner';
+import { DEFAULT_PREFETCH_DISTANCE_DP } from '../types';
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios', select: (options: any) => options.default },
@@ -46,6 +47,17 @@ describe('RemoteConfigBanner delivery settings', () => {
     // `prefetchDistanceDp`, then its own defaults. Nothing on the JS side may pin them.
     expect(props).not.toHaveProperty('lazyLoad');
     expect(props).not.toHaveProperty('prefetchMargin');
+  });
+
+  it('sends no slot-clear or refresh-on-return prop: the ad config decides', () => {
+    const props = nativeProps(<RemoteConfigBanner adConfigId="118" />);
+    for (const key of ['clearDistanceDp', 'refreshOnReturnMinSeconds', 'refreshOnReturnDistanceDp']) {
+      expect(props).not.toHaveProperty(key);
+    }
+  });
+
+  it('documents the native default: no prefetch without prefetchDistanceDp', () => {
+    expect(DEFAULT_PREFETCH_DISTANCE_DP).toBe(0);
   });
 });
 
