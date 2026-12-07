@@ -1122,7 +1122,7 @@ import { AnchorBanner } from 'audienzz';
 ```
 
 - **Making room:** on iOS the safe area grows by the anchor's height, so content inside `SafeAreaView` (or laid out with `useSafeAreaInsets`) ends above the anchor. On Android the app's root view shrinks instead.
-- **Pages:** like other banners it belongs to the page that was current when it mounted (or `pageKey`). When another page is reported it is removed; when its page comes back it docks again with a fresh ad. Unmounting removes it.
+- **Pages:** like other banners it belongs to its `pageKey`, else the enclosing `<AudienzzPage>`, else the page that was current when it mounted. Inside an `AudienzzPage` it docks once that page is active and is removed while the page is stood down. Otherwise it is removed when another page is reported and docks again with a fresh ad when its page comes back. Unmounting removes it.
 - **Controls:** `collapse` shows a tab that hides the ad and keeps the tab; `close` shows a × that removes the anchor for the rest of the app session; `none` shows no tab. `collapsible` asks Google for a collapsible banner (Google demand only; Google then draws its own button, so the collapse tab is hidden).
 - **Backend:** every prop left out is taken from the ad config's `anchorConfig` (`position`, `control`, `collapsible`, `colors`), then the SDK default. Props you set always win.
 - Nothing shows while the ad config is not known yet, or when the first request comes back empty. Call `ref.setCollapsed(true | false)` to collapse or expand from code.

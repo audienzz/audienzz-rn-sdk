@@ -29,6 +29,10 @@ import {
     subscribe as subscribeToPage,
     unsubscribe as unsubscribeFromPage,
 } from '../../pageRegistry';
+import {
+    AudienzzPageContext,
+    type AudienzzPageContextValue,
+} from '../../managed/AudienzzPage';
 
 const COMPONENT_NAME = 'RNAnchorBanner';
 
@@ -66,17 +70,39 @@ interface AnchorBannerState {
 export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState> {
     private nativeRef: any;
 
+    static contextType = AudienzzPageContext;
+
     state: AnchorBannerState = { isPageActive: true };
 
     /**
-     * The page this anchor belongs to: the `pageKey` prop, else the page current at mount. `null`
-     * when the app never reports pages; such an anchor stays docked while mounted.
+     * The page this anchor belongs to: the `pageKey` prop, else the enclosing `AudienzzPage`, else
+     * the page current at mount. `null` when the app never reports pages; such an anchor stays
+     * docked while mounted.
+     *
+     * Inside an `AudienzzPage` the context is the only reliable source: the page reports itself in
+     * an effect, after this child was constructed, so the "current page" at construction is still
+     * the previous one. Reading it bound the anchor to that page, and it never docked.
      */
-    private readonly pageKey: string | null =
-        this.props.pageKey ?? pageKeyOf(getCurrentPage());
+    private readonly pageKey: string | null;
+
+    constructor(props: AnchorBannerProps, context?: AudienzzPageContextValue | null) {
+        super(props, context);
+        this.pageKey =
+            props.pageKey ??
+            (context?.page ? pageKeyOf(context.page) : pageKeyOf(getCurrentPage()));
+    }
+
+    /** Inside an `AudienzzPage` that page's focus decides, as for the managed banners. */
+    private get pageContext(): AudienzzPageContextValue | null {
+        return (this.context as AudienzzPageContextValue | null | undefined) ?? null;
+    }
+
+    private get followsPageContext(): boolean {
+        return this.props.pageKey == null && this.pageContext?.page != null;
+    }
 
     private onPageImpression = (page: string) => {
-        if (this.pageKey == null) {
+        if (this.pageKey == null || this.followsPageContext) {
             return;
         }
         const isPageActive = page === this.pageKey;
@@ -124,7 +150,12 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
     render() {
         // Unmounting the native view while another page is active IS the release: native removes
         // the anchor and gives the content its space back. Remounting docks it again.
-        if (!this.state.isPageActive) {
+        // Inside an AudienzzPage, nothing docks before that page is reported: the anchor's first
+        // auction must belong to it, the same rule the managed banners follow.
+        const isPageActive = this.followsPageContext
+            ? this.pageContext!.isActive
+            : this.state.isPageActive;
+        if (!isPageActive) {
             return null;
         }
         const { adConfigId, position, controlStyle, collapsible, colors } = this.props;

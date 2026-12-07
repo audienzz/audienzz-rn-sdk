@@ -2,7 +2,10 @@ import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { DeviceEventEmitter, UIManager } from 'react-native';
 import { AnchorBanner } from '../ads/original/AnchorBanner';
+import * as registry from '../pageRegistry';
 import { createPage, setCurrentPage } from '../pageRegistry';
+import { AudienzzPage } from '../managed/AudienzzPage';
+import { Audienzz } from '../RNAudienzz';
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios', select: (options: any) => options.default },
@@ -159,5 +162,65 @@ describe('AnchorBanner', () => {
     expect(UIManager.dispatchViewManagerCommand).toHaveBeenCalledWith(42, 0, [
       true,
     ]);
+  });
+});
+
+/**
+ * An AudienzzPage reports itself in an effect, after its children were constructed, so the module
+ * "current page" a child reads at construction is still the previous one. Bound to it, the anchor
+ * undocked the moment its own page was reported and never docked again.
+ */
+describe('AnchorBanner inside an AudienzzPage', () => {
+  let activated: string[];
+
+  beforeEach(() => {
+    registry.resetManagedPagesForTesting();
+    activated = [];
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    jest.spyOn(Audienzz, 'activatePage').mockImplementation((p) => {
+      activated.push(p.name);
+      registry.setCurrentPage(p);
+    });
+  });
+  afterEach(() => jest.restoreAllMocks());
+
+  it('docks on its own page, after that page was reported, even when another page was current', () => {
+    setCurrentPage(createPage('home'));
+    const tree = mount(
+      <AudienzzPage name="article">
+        <AnchorBanner adConfigId="9001" />
+      </AudienzzPage>
+    );
+    expect(activated).toEqual(['article']);
+    const anchor = native(tree);
+    expect(anchor).toBeDefined();
+    expect(anchor.props.pageKey).toBe(registry.pageKeyOf(registry.getCurrentPage()));
+    expect(anchor.props.pageKey).not.toBe('home');
+    act(() => tree.unmount());
+  });
+
+  it('undocks while its page is stood down and docks again when it is active', () => {
+    const page = (active: boolean) => (
+      <AudienzzPage name="article" id="article-1" active={active}>
+        <AnchorBanner adConfigId="9001" />
+      </AudienzzPage>
+    );
+    const tree = mount(page(true));
+    expect(native(tree)).toBeDefined();
+    act(() => tree.update(page(false)));
+    expect(native(tree)).toBeUndefined();
+    act(() => tree.update(page(true)));
+    expect(native(tree)).toBeDefined();
+    act(() => tree.unmount());
+  });
+
+  it('an explicit pageKey still wins over the enclosing page', () => {
+    const tree = mount(
+      <AudienzzPage name="article">
+        <AnchorBanner adConfigId="9001" pageKey="custom" />
+      </AudienzzPage>
+    );
+    expect(native(tree).props.pageKey).toBe('custom');
+    act(() => tree.unmount());
   });
 });
