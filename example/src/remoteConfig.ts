@@ -10,6 +10,9 @@ export const REMOTE_CONFIG = {
   fixedBannerId: '46',
   adaptiveBannerId: '48',
   interstitialId: '47',
+  // Publisher 35 has no ANCHORED placement yet: the anchor example docks the 300x250 / 320x50
+  // banner at its served size. An ANCHORED config gets the large anchored size.
+  anchorBannerId: '50',
   // Test harness (stress feed): 46/50 multi-size with 7 s refresh, 519 without refresh.
   stressIds: ['46', '50', '519'],
   // TEST=1 hits the GAM test line items, so every slot fills and OMID/Active View sessions exist.

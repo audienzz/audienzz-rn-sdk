@@ -1104,6 +1104,31 @@ Without `manualControl`, mounting performs `prefetchAndShow()` — the same beha
 
 **Native dependency:** these commands require Android 0.3.3+ and iOS 0.4.3+; this bridge selects Android 0.3.7 and iOS 0.4.8.
 
+## Anchor Ad
+
+`AnchorBanner` docks an ad to the bottom (or top) of the screen, above your content, like a tab bar. Render it on each screen that should show it; it takes no space in your layout.
+
+```tsx
+import { AnchorBanner } from 'audienzz';
+
+<AnchorBanner
+  adConfigId="123"                 // an ANCHORED config gets Google's large anchored size
+  controlStyle="collapse"          // 'collapse' | 'close' | 'none'
+  position="bottom"                // 'bottom' | 'top'
+  colors={{ background: { light: '#F2F2F7', dark: '#1C1C1E' } }}
+  onCollapseChanged={(collapsed) => {}}
+  onClose={() => {}}
+/>
+```
+
+- **Making room:** on iOS the safe area grows by the anchor's height, so content inside `SafeAreaView` (or laid out with `useSafeAreaInsets`) ends above the anchor. On Android the app's root view shrinks instead.
+- **Pages:** like other banners it belongs to the page that was current when it mounted (or `pageKey`). When another page is reported it is removed; when its page comes back it docks again with a fresh ad. Unmounting removes it.
+- **Controls:** `collapse` shows a tab that hides the ad and keeps the tab; `close` shows a × that removes the anchor for the rest of the app session; `none` shows no tab. `collapsible` asks Google for a collapsible banner (Google demand only; Google then draws its own button, so the collapse tab is hidden).
+- **Backend:** every prop left out is taken from the ad config's `anchorConfig` (`position`, `control`, `collapsible`, `colors`), then the SDK default. Props you set always win.
+- Nothing shows while the ad config is not known yet, or when the first request comes back empty. Call `ref.setCollapsed(true | false)` to collapse or expand from code.
+
+**Native dependency:** needs the native SDKs with `AUAnchoredBannerView` / `AudienzzAnchoredBannerView` (not released yet).
+
 ## Sticky Ad Wrapper
 
 `AudienzzStickyAdWrapper` keeps a banner pinned within a reserved area of the scroll view as the user scrolls past it. The ad slides up inside the reserved space, staying visible for as long as possible before exiting at the bottom — mirroring the behaviour of the native iOS and Flutter sticky wrappers.

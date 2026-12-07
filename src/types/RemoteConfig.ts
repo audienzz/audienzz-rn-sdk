@@ -107,3 +107,51 @@ export function normalizeSlotTargeting(
   }
   return result;
 }
+
+/** One color for light mode and one for dark mode, as hex (`#RGB`, `#RRGGBB`, `#RRGGBBAA`). */
+export interface AnchorBannerColor {
+  light?: string;
+  /** Missing: the light color is used in dark mode too. */
+  dark?: string;
+}
+
+/** Colors of the anchor. Each one missing falls back to backend `anchorConfig.colors`, then the SDK default. */
+export interface AnchorBannerColors {
+  /** The bar behind the ad, down (up) to the screen edge. */
+  background?: AnchorBannerColor;
+  /** The line between the content and the bar. */
+  hairline?: AnchorBannerColor;
+  /** The collapse / close tab. */
+  tab?: AnchorBannerColor;
+  /** The chevron or × on the tab. */
+  icon?: AnchorBannerColor;
+}
+
+export interface AnchorBannerProps extends AdEvents {
+  /** Ad config id; use an `ANCHORED` config for the large anchored size. */
+  adConfigId: string;
+  /**
+   * Edge the anchor docks to. Omitted: backend `anchorConfig.position`, else `bottom`. A value set
+   * here always wins over the backend's (same for every prop below).
+   */
+  position?: 'bottom' | 'top';
+  /**
+   * The tab on the anchor: `collapse` (chevron; the ad hides, the tab stays), `close` (×; gone for
+   * the rest of the app session) or `none`. Omitted: backend `anchorConfig.control`, else `collapse`.
+   */
+  controlStyle?: 'none' | 'collapse' | 'close';
+  /**
+   * Ask Google for a collapsible banner (Google demand only). Google then draws its own collapse
+   * button, so the `collapse` tab is not shown. Omitted: backend `anchorConfig.collapsible`, else off.
+   */
+  collapsible?: boolean;
+  colors?: AnchorBannerColors;
+  /** The page this anchor belongs to; omitted, the page current when it mounted. */
+  pageKey?: string;
+  /** The ad was resized to another creative size. */
+  onAdSizeChanged?(size: { width: number; height: number }): void;
+  /** The reader collapsed (`true`) or expanded (`false`) the anchor. */
+  onCollapseChanged?(collapsed: boolean): void;
+  /** The reader closed the anchor (`controlStyle="close"`). */
+  onClose?(): void;
+}

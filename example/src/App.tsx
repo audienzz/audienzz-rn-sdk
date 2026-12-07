@@ -29,6 +29,7 @@ import StickyAdExample from './components/StickyAdExample';
 import LegacyOriginalView_v0_3_8 from './components/LegacyOriginalView_v0_3_8';
 import TestScreenExample from './components/TestScreenExample';
 import ReloadTabsExample from './components/ReloadTabsExample';
+import AnchorExample from './components/AnchorExample';
 import ReanimatedStickyExample from './components/ReanimatedStickyExample';
 import StressFeedExample, { STRESS_AUTORUN } from './components/StressFeedExample';
 import CollapseTestExample, { COLLAPSE_AUTORUN } from './components/CollapseTestExample';
@@ -43,7 +44,7 @@ export default function App() {
   const [initializationSlow, setInitializationSlow] = React.useState(false);
   const [initializationAttempt, setInitializationAttempt] = React.useState(0);
   const [screen, setScreen] = React.useState<
-    'main' | 'test' | 'sticky' | 'legacy' | 'reloadTabs' | 'reanimatedSticky' | 'stress' | 'collapse'
+    'main' | 'test' | 'sticky' | 'legacy' | 'reloadTabs' | 'reanimatedSticky' | 'anchor' | 'stress' | 'collapse'
   >('main');
 
   // This app has a hand-rolled router rather than React Navigation, so it drives the SDK's
@@ -203,6 +204,10 @@ export default function App() {
     return <LegacyOriginalView_v0_3_8 onBack={() => goTo('main')} />;
   }
 
+  if (screen === 'anchor') {
+    return <AnchorExample onBack={() => goTo('main')} />;
+  }
+
   if (screen === 'stress') {
     return <StressFeedExample onBack={() => goTo('main')} />;
   }
@@ -226,6 +231,7 @@ export default function App() {
         () => goTo('legacy'),
         () => goTo('reloadTabs'),
         () => goTo('reanimatedSticky'),
+        () => goTo('anchor'),
         () => goTo('stress'),
         () => goTo('collapse')
       )
@@ -243,6 +249,7 @@ function RemoteView(
   onOpenLegacy: () => void,
   onOpenReloadTabs: () => void,
   onOpenReanimatedSticky: () => void,
+  onOpenAnchor: () => void,
   onOpenStress?: () => void,
   onOpenCollapse?: () => void
 ) {
@@ -283,6 +290,11 @@ function RemoteView(
             labelButton="Reload tabs →"
             variant="secondary"
             onPress={onOpenReloadTabs}
+          />
+          <ActionButton
+            labelButton="Anchor ad →"
+            variant="secondary"
+            onPress={onOpenAnchor}
           />
           <ActionButton
             labelButton="Legacy (v0.3.8) →"

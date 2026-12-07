@@ -40,6 +40,7 @@ class AudienzzPackage : ReactPackage {
       RCTRenderingRewardedViewManager(),
       RCTRemoteConfigBannerViewManager(),
       RCTRemoteConfigInterstitialManager(),
+      RCTAnchorBannerViewManager(),
     )
   }
 }
