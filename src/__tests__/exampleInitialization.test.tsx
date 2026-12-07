@@ -47,6 +47,7 @@ for (const component of [
   'LegacyOriginalView_v0_3_8',
   'TestScreenExample',
   'ReloadTabsExample',
+  'ReanimatedStickyExample',
 ]) {
   jest.doMock(`../../example/src/components/${component}`, () => () => null);
 }

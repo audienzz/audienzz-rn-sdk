@@ -1186,6 +1186,63 @@ function MyScreen() {
 
 > **Tip:** Combine with `smartRefresh={true}` on the inner `OriginalBanner` so that auto-refresh pauses automatically while the ad is scrolled out of the sticky zone.
 
+### FlashList and Reanimated: `AudienzzReanimatedStickyAdWrapper`
+
+`AudienzzStickyAdWrapper` takes its position from `onLayout`, which must be its position in the scroll content. That holds directly inside a `ScrollView` / `FlatList`, but not in a FlashList cell (cells are positioned absolutely, so `onLayout` is relative to the cell), and it needs an RN `Animated.Value`, not a Reanimated shared value.
+
+For those apps, import `AudienzzReanimatedStickyAdWrapper` from `audienzz/reanimated`. It needs `react-native-reanimated` (≥ 3) in the app; apps that don't import `audienzz/reanimated` don't need Reanimated. On every scroll frame it measures on the UI thread where its reserved area is on screen, so it works at any nesting depth and in recycled cells.
+
+```tsx
+import Animated, { useAnimatedRef, useAnimatedScrollHandler, useSharedValue } from 'react-native-reanimated';
+import { FlashList } from '@shopify/flash-list';
+import { RemoteConfigBanner } from 'audienzz';
+import { AudienzzReanimatedStickyAdWrapper } from 'audienzz/reanimated';
+
+// Reanimated's createAnimatedComponent, so the list accepts a Reanimated scroll handler.
+const ReanimatedFlashList = Animated.createAnimatedComponent(FlashList);
+
+function Feed({ items }) {
+  const scrollY = useSharedValue(0);
+  const viewportRef = useAnimatedRef<Animated.View>();
+  const onScroll = useAnimatedScrollHandler((e) => {
+    scrollY.value = e.contentOffset.y;
+  });
+
+  return (
+    // The sticky line is this view's top edge (+ stickyTopOffset).
+    <Animated.View ref={viewportRef} style={{ flex: 1 }} collapsable={false}>
+      <ReanimatedFlashList
+        data={items}
+        onScroll={onScroll}
+        scrollEventThrottle={16}
+        estimatedItemSize={120}
+        renderItem={({ item }) =>
+          item.type === 'ad' ? (
+            <AudienzzReanimatedStickyAdWrapper scrollY={scrollY} viewportRef={viewportRef} adConfigId="YOUR_CONFIG_ID">
+              <RemoteConfigBanner
+                key={item.slotKey}
+                slotKey={item.slotKey}
+                adConfigId="YOUR_CONFIG_ID"
+                style={{ width: 300, height: 250 }}
+              />
+            </AudienzzReanimatedStickyAdWrapper>
+          ) : (
+            <Article item={item} />
+          )
+        }
+      />
+    </Animated.View>
+  );
+}
+```
+
+Props are the same as `AudienzzStickyAdWrapper`, except:
+
+| Name          | Description | Required | Type |
+| ------------- | ----------- | :------: | ---- |
+| `scrollY`     | The list's scroll offset as a Reanimated shared value (`useAnimatedScrollHandler`, `useScrollViewOffset`, or the value a header animation already uses). Only used to know when to re-check the position. | **YES** | `SharedValue<number>` |
+| `viewportRef` | Animated ref of a view whose top edge is the top of the scroll viewport (the list, or an `Animated.View` around it). `stickyTopOffset` counts from that edge. Without it, it counts from the top of the window. | No | `AnimatedRef` |
+
 ## Targeting
 
 The `Targeting` module provides extensive methods for user and application targeting, GDPR/COPPA compliance, and ORTB configuration.
