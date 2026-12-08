@@ -148,6 +148,12 @@ export interface AnchorBannerProps extends AdEvents {
   colors?: AnchorBannerColors;
   /** The page this anchor belongs to; omitted, the page current when it mounted. */
   pageKey?: string;
+  /**
+   * Key-values for this anchor only, e.g. `{ position: 'anchor_bottom' }`, as on
+   * `RemoteConfigBanner`. The ad config's own `targeting` stays, and a key set here wins over it.
+   * A change applies from the anchor's next auction; the anchor is not docked again.
+   */
+  slotTargeting?: SlotTargeting;
   /** The ad was resized to another creative size. */
   onAdSizeChanged?(size: { width: number; height: number }): void;
   /** The reader collapsed (`true`) or expanded (`false`) the anchor. */

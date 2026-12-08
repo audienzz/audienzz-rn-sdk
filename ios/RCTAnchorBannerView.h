@@ -35,6 +35,8 @@
 @property(nonatomic, strong) NSNumber *collapsible;
 /// { background|hairline|tab|icon: { light, dark } } hex colors.
 @property(nonatomic, copy) NSDictionary *colors;
+/// Per-slot key-values ({ key: [values] }); applied in place, from the anchor's next auction.
+@property(nonatomic, copy) NSDictionary *slotTargeting;
 
 @property(nonatomic, copy) RCTBubblingEventBlock onAdLoaded;
 @property(nonatomic, copy) RCTBubblingEventBlock onAdFailedToLoad;

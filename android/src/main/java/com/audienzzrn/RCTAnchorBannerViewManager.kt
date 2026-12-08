@@ -31,6 +31,10 @@ class RCTAnchorBannerViewManager : SimpleViewManager<RCTAnchorBannerView>() {
   @ReactProp(name = "colors")
   fun setColors(view: RCTAnchorBannerView, value: ReadableMap?) = view.updateColors(value)
 
+  @ReactProp(name = "slotTargeting")
+  fun setSlotTargeting(view: RCTAnchorBannerView, value: ReadableMap?) =
+    view.updateSlotTargeting(SlotTargetingBridge.read(value))
+
   override fun onAfterUpdateTransaction(view: RCTAnchorBannerView) {
     super.onAfterUpdateTransaction(view)
     view.commitProps()

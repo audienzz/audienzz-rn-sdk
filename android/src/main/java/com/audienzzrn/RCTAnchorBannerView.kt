@@ -27,6 +27,7 @@ class RCTAnchorBannerView(context: Context) : View(context) {
   private var controlStyle: String? = null
   private var collapsible: Boolean? = null
   private var colors: ReadableMap? = null
+  private var slotTargeting: Map<String, List<String>> = emptyMap()
 
   private var redockNeeded = false
   private var colorsChanged = false
@@ -37,6 +38,16 @@ class RCTAnchorBannerView(context: Context) : View(context) {
   fun updatePosition(value: String?) = setRedock(position != value) { position = value }
   fun updateControlStyle(value: String?) = setRedock(controlStyle != value) { controlStyle = value }
   fun updateCollapsible(value: Boolean?) = setRedock(collapsible != value) { collapsible = value }
+
+  /**
+   * Applied in place, from the anchor's next auction; no re-dock. Set on the anchor, not its
+   * banner: the anchor makes a new banner per load and hands the keys to each one. A native SDK
+   * without `AudienzzAnchoredBannerView.setSlotTargeting` ignores them.
+   */
+  fun updateSlotTargeting(value: Map<String, List<String>>) {
+    slotTargeting = value
+    SlotTargetingBridge.apply(anchor, value)
+  }
 
   fun updateColors(value: ReadableMap?) {
     colors = value
@@ -98,6 +109,7 @@ class RCTAnchorBannerView(context: Context) : View(context) {
     applyColors(view)
     // Must precede attach, which is where the ad joins the page.
     pageKey?.let { view.setScreen(it) }
+    SlotTargetingBridge.apply(view, slotTargeting)
 
     view.adListener = object : AdListener() {
       override fun onAdLoaded() {
