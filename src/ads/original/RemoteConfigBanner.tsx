@@ -29,6 +29,10 @@ import type { ViewStyle } from 'react-native';
 import type { RemoteConfigBannerProps } from '../../types';
 import { normalizeSlotTargeting } from '../../types/RemoteConfig';
 import { getCurrentPage, pageKeyOf } from '../../pageRegistry';
+import {
+    AudienzzPageContext,
+    type AudienzzPageContextValue,
+} from '../../managed/AudienzzPage';
 
 const COMPONENT_NAME = 'RNRemoteConfigBanner';
 
@@ -65,17 +69,47 @@ export class RemoteConfigBanner extends Component<
 > {
     private nativeRef: any;
 
+    static contextType = AudienzzPageContext;
+
     state = {
         width: undefined,
         height: undefined,
     };
 
+    constructor(props: RemoteConfigBannerProps, context?: AudienzzPageContextValue | null) {
+        super(props, context);
+        // Inside an <AudienzzPage>, that page owns this slot. The module "current page" is the
+        // wrong source there: the page reports itself in an effect, after its children were
+        // constructed, so at this point it is still the PREVIOUS page, and native swept this
+        // banner as soon as its own page was reported. Outside a page wrapper, the page the app
+        // last reported, as before.
+        this.page = context?.page ?? getCurrentPage();
+    }
+
     /**
-     * The page that was current when this banner mounted. Travels to native as
-     * the `pageKey` prop so the page coordinator can match this ad to its
-     * screen by value — host identity can't, since every RN ad shares one host.
+     * The page this banner belongs to. Travels to native as the `pageKey` prop so
+     * the page coordinator can match this ad to its screen by value — host
+     * identity can't, since every RN ad shares one host.
      */
-    private readonly page = getCurrentPage();
+    private readonly page: ReturnType<typeof getCurrentPage>;
+
+    /**
+     * Set once the enclosing page has been active. Before that the native view is not created:
+     * a pre-mounted tab the reader has not opened must not buy an ad, and an ad created before
+     * its page is reported is auctioned twice (once on creation, once when the report reloads
+     * the page's banners). After that, native owns release and reload on page changes, so the
+     * view stays mounted.
+     */
+    private wasPageActive = false;
+
+    private get pageContext(): AudienzzPageContextValue | null {
+        return (this.context as AudienzzPageContextValue | null | undefined) ?? null;
+    }
+
+    /** True when the enclosing AudienzzPage decides when this banner is created. */
+    private get followsPageContext(): boolean {
+        return this.props.pageKey == null && this.pageContext?.page != null;
+    }
 
     /**
      * Reload this banner (fresh auction). Broadcast target for
@@ -161,6 +195,18 @@ export class RemoteConfigBanner extends Component<
         const nativeStyle = adHeight || this.state.height
             ? styles.fixedNativeComponent
             : styles.adaptiveNativeComponent;
+
+        if (this.followsPageContext && !this.wasPageActive) {
+            if (!this.pageContext!.isActive) {
+                // Keep the slot's box so the layout doesn't jump when the page activates.
+                return (
+                    <View style={[style, dynamicStyle]}>
+                        <View style={nativeStyle} />
+                    </View>
+                );
+            }
+            this.wasPageActive = true;
+        }
 
         return (
             <View style={[style, dynamicStyle]}>

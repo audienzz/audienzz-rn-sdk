@@ -680,6 +680,13 @@ a class field. `useLayoutEffect` does not help; layout effects run child-first t
 defect `AudienzzPage` exists to remove, and it is why moving navigation side effects into render is
 not the answer either.
 
+Inside an `<AudienzzPage>` the ordering is handled for you: a low-level banner without a `pageKey`
+belongs to the enclosing page, not to the page that was current when it was constructed.
+`RemoteConfigBanner` is created once that page is active (it keeps its box until then) and stays
+mounted after, since native releases and reloads it on page changes. `RenderingBanner` and
+`AnchorBanner` are shown only while the page is active. `OriginalBanner` takes the page's key. An
+explicit `pageKey` always wins.
+
 Notes:
 - `pageImpression(name)` mints a handle for you. Two calls with the same name are two pages.
 - A page impression is the whole transition: native releases every banner that is not on the
