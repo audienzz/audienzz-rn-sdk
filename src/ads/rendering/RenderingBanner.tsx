@@ -31,6 +31,10 @@ import {
   subscribe as subscribeToPage,
   unsubscribe as unsubscribeFromPage,
 } from '../../pageRegistry';
+import {
+  AudienzzPageContext,
+  type AudienzzPageContextValue,
+} from '../../managed/AudienzzPage';
 
 const ComponentName = 'RCTRenderingBannerView';
 const NativeComponent = requireNativeComponent<any>(ComponentName);
@@ -48,8 +52,19 @@ export class RenderingBanner extends Component<
 > {
   private nativeRef: any;
 
-  constructor(props: RenderingBannerProps) {
-    super(props);
+  static contextType = AudienzzPageContext;
+
+  constructor(
+    props: RenderingBannerProps,
+    context?: AudienzzPageContextValue | null
+  ) {
+    super(props, context);
+    // Inside an <AudienzzPage>, that page owns this banner. The module "current page" read at
+    // construction is still the PREVIOUS page there (the page reports itself in an effect, after
+    // its children were constructed), so the banner was unmounted as soon as its own page was
+    // reported and never came back.
+    this.page = context?.page ?? getCurrentPage();
+    this.pageKey = pageKeyOf(this.page);
     this.state = {
       viewEpoch: 0,
       isPageActive: true,
@@ -72,11 +87,25 @@ export class RenderingBanner extends Component<
    * stays permanently active, preserving behaviour for apps that don't use page
    * impressions.
    */
-  private readonly page = getCurrentPage();
-  private readonly pageKey = pageKeyOf(this.page);
+  private readonly page: ReturnType<typeof getCurrentPage>;
+  private readonly pageKey: string | null;
+
+  private get pageContext(): AudienzzPageContextValue | null {
+    return (
+      (this.context as AudienzzPageContextValue | null | undefined) ?? null
+    );
+  }
+
+  /**
+   * Inside an AudienzzPage the page's own `isActive` decides, which already covers navigation,
+   * retained tabs and the host's `active` flag; page impressions are then ignored here.
+   */
+  private get followsPageContext(): boolean {
+    return this.pageContext?.page != null;
+  }
 
   onPageImpression = (page: string, epoch: number) => {
-    if (this.pageKey == null) {
+    if (this.pageKey == null || this.followsPageContext) {
       return;
     }
     if (page === this.pageKey) {
@@ -156,7 +185,10 @@ export class RenderingBanner extends Component<
     // Unmounting the native view while another page is active IS the release for
     // a rendering banner — see `pageKey`. The slot keeps its layout box so the
     // page doesn't reflow when the ad comes back.
-    if (!this.state.isPageActive) {
+    const isPageActive = this.followsPageContext
+      ? this.pageContext!.isActive
+      : this.state.isPageActive;
+    if (!isPageActive) {
       return <View style={[bannerStyle]} />;
     }
 
