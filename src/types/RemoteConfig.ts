@@ -20,8 +20,8 @@ export interface RemoteConfigBannerProps extends AdEvents {
   /**
    * Key-values for this ad only, e.g. `{ position: 'wideboard_3' }`, sent with every auction to GAM
    * and Prebid next to the global `Targeting` ones. Each value is a string or a list of strings.
-   * Replaces the keys set by this prop before; the ad config's own `targeting` stays, and a key set
-   * here wins over the same key from the ad config. Takes effect from the ad's next auction.
+   * Replaces the keys set by this prop before; the ad config's own `targeting` stays and adds up
+   * with it: a key set in both sends the values of both. Takes effect from the ad's next auction.
    */
   slotTargeting?: SlotTargeting;
   /**
@@ -46,8 +46,8 @@ export interface RemoteConfigInterstitialProps
   /**
    * Key-values for this ad only, e.g. `{ position: 'wideboard_3' }`, sent with every auction to GAM
    * and Prebid next to the global `Targeting` ones. Each value is a string or a list of strings.
-   * Replaces the keys set by this prop before; the ad config's own `targeting` stays, and a key set
-   * here wins over the same key from the ad config. Takes effect from the ad's next auction.
+   * Replaces the keys set by this prop before; the ad config's own `targeting` stays and adds up
+   * with it: a key set in both sends the values of both. Takes effect from the ad's next auction.
    */
   slotTargeting?: SlotTargeting;
   onAdLoaded?(): void;
@@ -150,7 +150,8 @@ export interface AnchorBannerProps extends AdEvents {
   pageKey?: string;
   /**
    * Key-values for this anchor only, e.g. `{ position: 'anchor_bottom' }`, as on
-   * `RemoteConfigBanner`. The ad config's own `targeting` stays, and a key set here wins over it.
+   * `RemoteConfigBanner`. The ad config's own `targeting` stays and adds up with it: a key set in
+   * both sends the values of both.
    * A change applies from the anchor's next auction; the anchor is not docked again.
    */
   slotTargeting?: SlotTargeting;
