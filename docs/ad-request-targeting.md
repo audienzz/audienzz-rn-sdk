@@ -97,7 +97,8 @@ The native SDKs send it with every auction:
   string per ad unit instead of merging it), e.g. `department=accueil,position=wideboard_3`.
 
 Remote ads also read a top-level `targeting` object from their ad config (a proposed
-ws-sdk-config field); a key from the prop wins. Removing the prop clears the keys it set. Native
+ws-sdk-config field). The two add up: a key in both is sent with the values of both, each once.
+Removing the prop clears only the values it set; the ad config's stay. Native
 SDKs without per-slot key-values ignore the prop. Whether Xandr matches its line-item key-values on
 `app.content.keywords` in app requests is not yet confirmed.
 

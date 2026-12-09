@@ -1336,8 +1336,9 @@ Key-values for **one** ad (e.g. the third wideboard on the home page) go on the 
 
 They are sent with every auction to GAM and Prebid next to the global ones (a slot key overrides a
 global key of the same name for that ad). Changing the prop does not rebuild the ad; it applies from
-the next auction. A remote ad also takes key-values from its ad config's `targeting` object; a key in
-the prop wins. Needs native SDKs with per-slot key-values (not yet released);
+the next auction. A remote ad also takes key-values from its ad config's `targeting` object. The two
+add up: a key in both is sent with the values of both (`position: wideboard_3` from the ad config
+plus `slotTargeting={{ position: 'top' }}` sends both), so the prop cannot replace an ad config value. Needs native SDKs with per-slot key-values (not yet released);
 older ones ignore the prop. See `docs/ad-request-targeting.md`.
 
 ### Available Methods
