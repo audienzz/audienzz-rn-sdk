@@ -145,7 +145,39 @@ export interface AnchorBannerProps extends AdEvents {
    * button, so the `collapse` tab is not shown. Omitted: backend `anchorConfig.collapsible`, else off.
    */
   collapsible?: boolean;
+  /**
+   * Frequency cap for `collapsible`: at most this many expanded collapsible ads per ad config and
+   * app session; after that the anchor loads as a normal anchor (with the `collapse` tab, if set).
+   * `0` = no cap. Omitted: backend `anchorConfig.collapsibleMaxPerSession`, else no cap.
+   * Counted in memory only; the count starts over with the next app launch.
+   */
+  collapsibleMaxPerSession?: number;
+  /**
+   * Minimum seconds between two expanded collapsible ads of this ad config; until then the anchor
+   * loads as a normal anchor. `0` = no minimum. Omitted: backend
+   * `anchorConfig.collapsibleMinIntervalSeconds`, else none.
+   */
+  collapsibleMinIntervalSeconds?: number;
+  /**
+   * How long a close (`controlStyle` `close`) keeps the anchor away: `session` (rest of the app
+   * session), `page` (until the next page / re-mount) or a time like `30m`, `24h`, `7d` (kept across
+   * app restarts). Omitted: backend `anchorConfig.closeDuration`, else `session`.
+   */
+  closeDuration?: 'session' | 'page' | string;
+  /**
+   * Show the anchor only after the user scrolled this many points/dp. Omitted: backend
+   * `anchorConfig.showAfterScrollPoints`, else at once.
+   */
+  showAfterScrollPoints?: number;
+  /** Show the anchor only after this many seconds. Omitted: backend `anchorConfig.showAfterSeconds`, else at once. */
+  showAfterSeconds?: number;
   colors?: AnchorBannerColors;
+  /**
+   * Inline mode: the anchor is a normal view at the place you render it (e.g. above a custom tab
+   * bar) and takes space in your layout instead of docking to the screen edge. Full width; its
+   * height is 0 until the first ad and then the ad's plus the tab's. Default `false` (docked).
+   */
+  inline?: boolean;
   /** The page this anchor belongs to; omitted, the page current when it mounted. */
   pageKey?: string;
   /**
@@ -161,4 +193,6 @@ export interface AnchorBannerProps extends AdEvents {
   onCollapseChanged?(collapsed: boolean): void;
   /** The reader closed the anchor (`controlStyle="close"`). */
   onClose?(): void;
+  /** Inline mode: the anchor's height in points/dp whenever it changes (0 while empty). */
+  onInlineHeightChanged?(height: number): void;
 }

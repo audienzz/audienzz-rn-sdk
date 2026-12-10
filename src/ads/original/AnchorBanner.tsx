@@ -41,12 +41,16 @@ const RNAnchorBannerView = requireNativeComponent<any>(COMPONENT_NAME);
 
 interface AnchorBannerState {
     isPageActive: boolean;
+    /** Inline mode: the height native reports (0 until the first ad). */
+    inlineHeight: number;
 }
 
 /**
  * An ad docked to the bottom (or top) of the screen, above the app's content, like a tab bar.
  *
- * Render it on the screen that should show the anchor; it takes no space in your layout. While it
+ * Docked (default), render it on the screen that should show the anchor; it takes no space in your
+ * layout. With `inline`, it is a normal full-width view where you render it, e.g. right above a
+ * custom tab bar, 0 high until the first ad. While it
  * is mounted and its page is the current one, native docks the anchor to the window and makes room
  * for it:
  *
@@ -73,7 +77,7 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
 
     static contextType = AudienzzPageContext;
 
-    state: AnchorBannerState = { isPageActive: true };
+    state: AnchorBannerState = { isPageActive: true, inlineHeight: 0 };
 
     /**
      * The page this anchor belongs to: the `pageKey` prop, else the enclosing `AudienzzPage`, else
@@ -147,6 +151,13 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
     private onCollapseChanged = (event: any) =>
         this.props.onCollapseChanged?.(event.nativeEvent.collapsed === true);
     private onClose = () => this.props.onClose?.();
+    private onInlineHeightChanged = (event: any) => {
+        const height = Number(event.nativeEvent.height) || 0;
+        if (height !== this.state.inlineHeight) {
+            this.setState({ inlineHeight: height });
+        }
+        this.props.onInlineHeightChanged?.(height);
+    };
 
     render() {
         // Unmounting the native view while another page is active IS the release: native removes
@@ -159,20 +170,43 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
         if (!isPageActive) {
             return null;
         }
-        const { adConfigId, position, controlStyle, collapsible, colors, slotTargeting } =
-            this.props;
+        const {
+            adConfigId,
+            position,
+            controlStyle,
+            collapsible,
+            collapsibleMaxPerSession,
+            collapsibleMinIntervalSeconds,
+            closeDuration,
+            showAfterScrollPoints,
+            showAfterSeconds,
+            colors,
+            slotTargeting,
+            inline,
+        } = this.props;
+        const isInline = inline === true;
         return (
             <RNAnchorBannerView
                 ref={(ref: any) => {
                     this.nativeRef = ref;
                 }}
-                style={styles.placeholder}
-                pointerEvents="none"
+                style={
+                    isInline
+                        ? [styles.inline, { height: this.state.inlineHeight }]
+                        : styles.placeholder
+                }
+                pointerEvents={isInline ? 'auto' : 'none'}
+                inline={isInline}
                 adConfigId={adConfigId}
                 pageKey={this.pageKey ?? undefined}
                 position={position}
                 controlStyle={controlStyle}
                 collapsible={collapsible}
+                collapsibleMaxPerSession={collapsibleMaxPerSession}
+                collapsibleMinIntervalSeconds={collapsibleMinIntervalSeconds}
+                closeDuration={closeDuration}
+                showAfterScrollPoints={showAfterScrollPoints}
+                showAfterSeconds={showAfterSeconds}
                 colors={colors}
                 slotTargeting={normalizeSlotTargeting(slotTargeting)}
                 onAdLoaded={this.onAdLoaded}
@@ -183,6 +217,7 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
                 onAdClosed={this.onAdClosed}
                 onCollapseChanged={this.onCollapseChanged}
                 onClose={this.onClose}
+                onInlineHeightChanged={this.onInlineHeightChanged}
             />
         );
     }
@@ -194,5 +229,10 @@ const styles = StyleSheet.create({
         position: 'absolute',
         width: 0,
         height: 0,
+    },
+    // Inline the anchor lives in this view; native reports its height.
+    inline: {
+        width: '100%',
+        overflow: 'hidden',
     },
 });

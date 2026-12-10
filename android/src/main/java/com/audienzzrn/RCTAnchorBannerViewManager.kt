@@ -1,5 +1,6 @@
 package com.audienzz
 
+import com.facebook.react.bridge.Dynamic
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.uimanager.SimpleViewManager
@@ -27,6 +28,28 @@ class RCTAnchorBannerViewManager : SimpleViewManager<RCTAnchorBannerView>() {
 
   @ReactProp(name = "collapsible")
   fun setCollapsible(view: RCTAnchorBannerView, value: Boolean?) = view.updateCollapsible(value)
+
+  @ReactProp(name = "collapsibleMaxPerSession")
+  fun setCollapsibleMaxPerSession(view: RCTAnchorBannerView, value: Int?) =
+    view.updateCollapsibleMaxPerSession(value)
+
+  @ReactProp(name = "collapsibleMinIntervalSeconds")
+  fun setCollapsibleMinIntervalSeconds(view: RCTAnchorBannerView, value: Int?) =
+    view.updateCollapsibleMinIntervalSeconds(value)
+
+  @ReactProp(name = "closeDuration")
+  fun setCloseDuration(view: RCTAnchorBannerView, value: String?) = view.updateCloseDuration(value)
+
+  @ReactProp(name = "showAfterScrollPoints")
+  fun setShowAfterScrollPoints(view: RCTAnchorBannerView, value: Dynamic) =
+    view.updateShowAfterScrollPoints(value.asNullableDouble())
+
+  @ReactProp(name = "showAfterSeconds")
+  fun setShowAfterSeconds(view: RCTAnchorBannerView, value: Dynamic) =
+    view.updateShowAfterSeconds(value.asNullableDouble())
+
+  @ReactProp(name = "inline")
+  fun setInline(view: RCTAnchorBannerView, value: Boolean) = view.updateInline(value)
 
   @ReactProp(name = "colors")
   fun setColors(view: RCTAnchorBannerView, value: ReadableMap?) = view.updateColors(value)
@@ -60,10 +83,15 @@ class RCTAnchorBannerViewManager : SimpleViewManager<RCTAnchorBannerView>() {
   override fun getExportedCustomDirectEventTypeConstants(): Map<String, Any> =
     listOf(
       "onAdLoaded", "onAdFailedToLoad", "onAdSizeChanged", "onAdClicked", "onAdOpened",
-      "onAdClosed", "onCollapseChanged", "onClose",
+      "onAdClosed", "onCollapseChanged", "onClose", "onInlineHeightChanged",
     ).associateWith { mapOf("registrationName" to it) }
 
   companion object {
     private const val COMMAND_SET_COLLAPSED = 0
   }
 }
+
+// The old-architecture prop cache has no setter for a boxed Double (it throws
+// "Unrecognized type: class java.lang.Double" when the manager registers), so
+// optional numbers come in as Dynamic.
+private fun Dynamic.asNullableDouble(): Double? = if (isNull) null else asDouble()

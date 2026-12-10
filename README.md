@@ -507,8 +507,9 @@ SDK or load any ads:
 
 1. Show your CMP and obtain the user's choice.
 2. Forward the consent signals (GDPR subject, TCF consent string, purpose
-   consents) via `RNTargeting()`.
-3. **Then** call `RNAudienzz().initialize(...)` and load ads.
+   consents) via `Targeting` (`import { Targeting } from 'audienzz'`).
+   `RNTargeting()` is deprecated.
+3. **Then** call `Audienzz.initialize(...)` and load ads.
 
 Initializing or loading ads before consent will request ads without the consent
 signals.
@@ -518,9 +519,10 @@ signals.
 Initialize once at app startup, after consent and before creating ads. PPID is controlled by the backend publisher configuration; initialization has no PPID argument.
 
 ```js
-import RNAudienzz from 'audienzz';
+import { Audienzz } from 'audienzz';
 
-RNAudienzz()
+// `RNAudienzz()` is deprecated, use `Audienzz` instead.
+Audienzz
   .initialize('Company ID provided for the app by Audienzz')
   .then((value) => console.log(JSON.stringify(value, null, 2)));
 ```
@@ -913,9 +915,9 @@ The SDK supports a simplified integration using remote configuration. This allow
 Before using remote configuration ads, ensure the SDK is properly initialized:
 
 ```js
-import { RNAudienzz, Targeting } from 'audienzz';
+import { Audienzz, Targeting } from 'audienzz';
 
-RNAudienzz()
+Audienzz
   .initializeRemote(
     'https://api.adnz.co/api/ws-sdk-config/public/v1/', // Audienzz remote config URL
     'YOUR_PUBLISHER_ID' // Provided by Audienzz
@@ -1131,9 +1133,20 @@ import { AnchorBanner } from 'audienzz';
 - **Making room:** on iOS the safe area grows by the anchor's height, so content inside `SafeAreaView` (or laid out with `useSafeAreaInsets`) ends above the anchor. On Android the app's root view shrinks instead.
 - **Pages:** like other banners it belongs to its `pageKey`, else the enclosing `<AudienzzPage>`, else the page that was current when it mounted. Inside an `AudienzzPage` it docks once that page is active and is removed while the page is stood down. Otherwise it is removed when another page is reported and docks again with a fresh ad when its page comes back. Unmounting removes it.
 - **Controls:** `collapse` shows a tab that hides the ad and keeps the tab; `close` shows a × that removes the anchor for the rest of the app session; `none` shows no tab. `collapsible` asks Google for a collapsible banner (Google demand only; Google then draws its own button, so the collapse tab is hidden).
-- **Backend:** every prop left out is taken from the ad config's `anchorConfig` (`position`, `control`, `collapsible`, `colors`), then the SDK default. Props you set always win.
+- **Overlay frequency cap:** Google opens a collapsible ad expanded over the content once per load (refreshes stay collapsed). `collapsibleMaxPerSession` limits how many loads per ad config and app session may do that, `collapsibleMinIntervalSeconds` sets a minimum time between two of them; a capped load is a normal anchor (with the collapse tab, if set). Only a collapsible ad that actually filled counts. Counted in memory only (nothing stored on the device), so the count starts over with each app launch. `0` = no limit.
+- **Inline (above a custom tab bar):** with `inline`, the anchor is a normal full-width view where you render it instead of being docked to the screen edge. Use it when the app draws its own tab bar (e.g. a custom React Navigation `tabBar`), where a docked anchor would sit below it. It takes space in your layout: 0 until the first ad, then the ad plus the tab (`onInlineHeightChanged` reports the height). The safe area is not touched.
+
+  ```tsx
+  <View style={{ flex: 1 }}>
+    <Content />
+    <AnchorBanner adConfigId="123" inline />
+    <MyTabBar />
+  </View>
+  ```
+- **Close duration / show triggers:** `closeDuration` sets how long a close keeps the anchor away (`session`, `page`, or a time like `30m`, `24h`, `7d`, kept across app restarts); `showAfterScrollPoints` / `showAfterSeconds` dock it only after the user scrolled that far / after that delay.
+- **Backend:** every prop left out is taken from the ad config's `anchorConfig` (`position`, `control`, `collapsible`, `collapsibleMaxPerSession`, `collapsibleMinIntervalSeconds`, `colors`, `closeDuration`, `showAfterScrollPoints`, `showAfterSeconds`), then the SDK default. Props you set always win.
 - **Key-values:** `slotTargeting={{ position: 'anchor_bottom' }}` works as on the other banners (see [Per-slot key-values](#per-slot-key-values)). Changing it does not dock the anchor again; it applies from the next auction. On Android it needs a native SDK with `AudienzzAnchoredBannerView.setSlotTargeting` (not released yet); older ones ignore it.
-- Nothing shows while the ad config is not known yet, or when the first request comes back empty. Call `ref.setCollapsed(true | false)` to collapse or expand from code.
+- Nothing shows (no bar, tab or inset) while the ad config is not known yet, before the first ad arrives, or when the first request comes back empty. Call `ref.setCollapsed(true | false)` to collapse or expand from code.
 
 **Native dependency:** needs the native SDKs with `AUAnchoredBannerView` / `AudienzzAnchoredBannerView` (not released yet).
 
@@ -1303,10 +1316,8 @@ The `Targeting` module provides extensive methods for user and application targe
 ```js
 import { Targeting } from 'audienzz';
 
-// Set a single global targeting key-value
+// Set a key to one value or several. Setting a key again replaces its values (nothing is appended).
 await Targeting.addGlobalTargeting('section', 'news');
-
-// Set multiple values for a key
 await Targeting.addGlobalTargetingSet('interests', ['tech', 'finance']);
 
 // Remove a specific key
@@ -1351,17 +1362,19 @@ older ones ignore the prop. See `docs/ad-request-targeting.md`.
 - `addAppKeywords(keywords: string[])`: Adds multiple app keywords.
 
 #### Compliance
-- `setSubjectToCOPPA(isSubject: boolean)`: Sets the COPPA compliance status.
-- `setSubjectToGDPR(isSubject: boolean)`: Sets the GDPR compliance status.
-- `setGDPRConsentString(consent: string)`: Sets the GDPR consent string.
+- `setSubjectToCoppa(isSubject: boolean | null)`: Sets the COPPA compliance status.
+- `setSubjectToGdpr(isSubject: boolean | null)`: Sets the GDPR compliance status.
+- `setGdprConsentString(consent: string | null)`: Sets the GDPR consent string.
 
 #### External User IDs
 - `setExternalUserIds(userIds: AudienzzExternalUserId[])`: Sets the external user IDs for cross-device targeting.
 
 #### Global Targeting
-- `addGlobalTargeting(key: string, value: string)`: Adds a single global targeting key-value pair.
-- `addGlobalTargetingSet(key: string, values: string[])`: Adds multiple values for a global targeting key.
-- `updateGlobalTargeting(key: string, values: string[])`: Replaces the value set for an existing key in one call (shorthand for remove + add).
+- `addGlobalTargeting(key: string, value: string)`: Sets a global targeting key to one value (same as `addGlobalTargetingSet(key, [value])`).
+- `addGlobalTargetingSet(key: string, values: string[])`: Sets a global targeting key to one or more values.
+- `updateGlobalTargeting(key: string, values: string[])`: Same as `addGlobalTargetingSet`.
+
+All three replace the values a key already has; calling them again for the same key does not add to it.
 - `removeGlobalTargeting(key: string)`: Removes a specific global targeting parameter.
 - `clearGlobalTargeting()`: Clears all global targeting.
 

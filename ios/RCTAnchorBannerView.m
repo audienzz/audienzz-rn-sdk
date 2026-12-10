@@ -24,7 +24,10 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   static NSSet<NSString *> *props;
   static dispatch_once_t once;
   dispatch_once(&once, ^{
-    props = [NSSet setWithArray:@[ @"adConfigId", @"pageKey", @"position", @"controlStyle", @"collapsible" ]];
+    props = [NSSet setWithArray:@[ @"adConfigId", @"pageKey", @"position", @"controlStyle", @"collapsible",
+                                        @"collapsibleMaxPerSession", @"collapsibleMinIntervalSeconds",
+                                        @"closeDuration", @"showAfterScrollPoints", @"showAfterSeconds",
+                                        @"inlineMode", @"inline" ]];
   });
   return props;
 }
@@ -81,6 +84,33 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
 
 #pragma mark - Docking
 
+/// "session" | "page" | "<n>m|h|d" (case-insensitive); anything else leaves the backend/SDK value.
+- (void)applyCloseDurationTo:(AUAnchoredBannerView *)anchor {
+  NSString *raw = [[self.closeDuration stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]
+      lowercaseString];
+  if (raw.length == 0) {
+    return;
+  }
+  if ([raw isEqualToString:@"session"]) {
+    anchor.closeDuration = AUAnchoredBannerCloseDurationSession;
+    return;
+  }
+  if ([raw isEqualToString:@"page"]) {
+    anchor.closeDuration = AUAnchoredBannerCloseDurationPage;
+    return;
+  }
+  unichar unit = [raw characterAtIndex:raw.length - 1];
+  double factor = unit == 'm' ? 60 : unit == 'h' ? 3600 : unit == 'd' ? 86400 : 0;
+  NSString *number = [raw substringToIndex:raw.length - 1];
+  NSScanner *scanner = [NSScanner scannerWithString:number];
+  NSInteger n = 0;
+  if (factor == 0 || ![scanner scanInteger:&n] || !scanner.isAtEnd || n <= 0) {
+    return;
+  }
+  anchor.closeDurationSeconds = n * factor;
+  anchor.closeDuration = AUAnchoredBannerCloseDurationTimed;
+}
+
 - (void)dockIfPossible {
   if (self.anchor != nil || self.window == nil) return;
   if (self.adConfigId.length == 0) {
@@ -107,6 +137,19 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   if (self.collapsible != nil) {
     anchor.collapsible = self.collapsible.boolValue;
   }
+  if (self.collapsibleMaxPerSession != nil) {
+    anchor.collapsibleMaxPerSession = MAX(0, self.collapsibleMaxPerSession.integerValue);
+  }
+  if (self.collapsibleMinIntervalSeconds != nil) {
+    anchor.collapsibleMinIntervalSeconds = MAX(0, self.collapsibleMinIntervalSeconds.integerValue);
+  }
+  [self applyCloseDurationTo:anchor];
+  if (self.showAfterScrollPoints != nil) {
+    anchor.showAfterScrollPoints = MAX(0, self.showAfterScrollPoints.doubleValue);
+  }
+  if (self.showAfterSeconds != nil) {
+    anchor.showAfterSeconds = MAX(0, self.showAfterSeconds.doubleValue);
+  }
   [self applyColorsTo:anchor];
 
   anchor.delegate = self;
@@ -124,6 +167,10 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
     RCTAnchorBannerView *strongSelf = weakSelf;
     if (strongSelf.onClose) strongSelf.onClose(@{});
   };
+  anchor.onInlineHeightChanged = ^(CGFloat height) {
+    RCTAnchorBannerView *strongSelf = weakSelf;
+    if (strongSelf.onInlineHeightChanged) strongSelf.onInlineHeightChanged(@{@"height" : @(height)});
+  };
   // Must precede attach, which is where the ad joins the page.
   if (self.pageKey.length > 0) {
     [anchor.banner setScreen:self.pageKey];
@@ -132,7 +179,13 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   [RCTAudienzzViewUtils applySlotTargeting:self.slotTargeting toOwner:anchor.banner];
 
   self.anchor = anchor;
-  [anchor attachTo:host];
+  // Inline, taps reach the ad in this view; docked, this view is only a placeholder.
+  self.userInteractionEnabled = self.inlineMode;
+  if (self.inlineMode) {
+    [anchor attachInlineTo:self rootViewController:host];
+  } else {
+    [anchor attachTo:host];
+  }
 }
 
 - (void)removeAnchor {
@@ -141,7 +194,9 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   anchor.delegate = nil;
   anchor.onCollapseChanged = nil;
   anchor.onClose = nil;
+  anchor.onInlineHeightChanged = nil;
   [anchor detach];
+  if (self.inlineMode && self.onInlineHeightChanged) self.onInlineHeightChanged(@{@"height" : @0});
 }
 
 /// The top of the view-controller hierarchy this view is in: the window's root view controller,

@@ -20,8 +20,9 @@
 #import <React/RCTComponent.h>
 #import <UIKit/UIKit.h>
 
-/// Ties an AUAnchoredBannerView to the React tree. The view itself takes no space: while it is in
-/// a window, the anchor is docked to the top of its view controller hierarchy; out of the window
+/// Ties an AUAnchoredBannerView to the React tree. Docked, the view itself takes no space: while it
+/// is in a window, the anchor is docked to the top of its view controller hierarchy. Inline, the
+/// anchor lives in this view, which JS sizes from `onInlineHeightChanged`. Out of the window
 /// (unmounted, or its screen pushed away), the anchor is removed.
 @interface RCTAnchorBannerView : UIView <GADBannerViewDelegate>
 
@@ -33,8 +34,20 @@
 @property(nonatomic, copy) NSString *controlStyle;
 /// Boolean; nil leaves it to the backend anchorConfig.
 @property(nonatomic, strong) NSNumber *collapsible;
+/// Integer; nil leaves it to the backend anchorConfig.
+@property(nonatomic, strong) NSNumber *collapsibleMaxPerSession;
+/// Integer seconds; nil leaves it to the backend anchorConfig.
+@property(nonatomic, strong) NSNumber *collapsibleMinIntervalSeconds;
+/// "session", "page" or "<n>m|h|d"; nil leaves it to the backend anchorConfig.
+@property(nonatomic, copy) NSString *closeDuration;
+/// Points; nil leaves it to the backend anchorConfig.
+@property(nonatomic, strong) NSNumber *showAfterScrollPoints;
+/// Seconds; nil leaves it to the backend anchorConfig.
+@property(nonatomic, strong) NSNumber *showAfterSeconds;
 /// { background|hairline|tab|icon: { light, dark } } hex colors.
 @property(nonatomic, copy) NSDictionary *colors;
+/// Inline mode (JS prop `inline`): the anchor lives in this view instead of docking to the screen.
+@property(nonatomic, assign) BOOL inlineMode;
 /// Per-slot key-values ({ key: [values] }); applied in place, from the anchor's next auction.
 @property(nonatomic, copy) NSDictionary *slotTargeting;
 
@@ -46,6 +59,7 @@
 @property(nonatomic, copy) RCTBubblingEventBlock onAdClosed;
 @property(nonatomic, copy) RCTBubblingEventBlock onCollapseChanged;
 @property(nonatomic, copy) RCTBubblingEventBlock onClose;
+@property(nonatomic, copy) RCTBubblingEventBlock onInlineHeightChanged;
 
 - (void)setCollapsed:(BOOL)collapsed;
 
