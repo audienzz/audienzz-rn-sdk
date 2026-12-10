@@ -145,6 +145,19 @@ export interface AnchorBannerProps extends AdEvents {
    * button, so the `collapse` tab is not shown. Omitted: backend `anchorConfig.collapsible`, else off.
    */
   collapsible?: boolean;
+  /**
+   * Frequency cap for `collapsible`: at most this many expanded collapsible ads per ad config and
+   * app session; after that the anchor loads as a normal anchor (with the `collapse` tab, if set).
+   * `0` = no cap. Omitted: backend `anchorConfig.collapsibleMaxPerSession`, else no cap.
+   * Counted in memory only; the count starts over with the next app launch.
+   */
+  collapsibleMaxPerSession?: number;
+  /**
+   * Minimum seconds between two expanded collapsible ads of this ad config; until then the anchor
+   * loads as a normal anchor. `0` = no minimum. Omitted: backend
+   * `anchorConfig.collapsibleMinIntervalSeconds`, else none.
+   */
+  collapsibleMinIntervalSeconds?: number;
   colors?: AnchorBannerColors;
   /** The page this anchor belongs to; omitted, the page current when it mounted. */
   pageKey?: string;

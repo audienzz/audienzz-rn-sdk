@@ -26,6 +26,8 @@ class RCTAnchorBannerView(context: Context) : View(context) {
   private var position: String? = null
   private var controlStyle: String? = null
   private var collapsible: Boolean? = null
+  private var collapsibleMaxPerSession: Int? = null
+  private var collapsibleMinIntervalSeconds: Int? = null
   private var colors: ReadableMap? = null
   private var slotTargeting: Map<String, List<String>> = emptyMap()
 
@@ -38,6 +40,10 @@ class RCTAnchorBannerView(context: Context) : View(context) {
   fun updatePosition(value: String?) = setRedock(position != value) { position = value }
   fun updateControlStyle(value: String?) = setRedock(controlStyle != value) { controlStyle = value }
   fun updateCollapsible(value: Boolean?) = setRedock(collapsible != value) { collapsible = value }
+  fun updateCollapsibleMaxPerSession(value: Int?) =
+    setRedock(collapsibleMaxPerSession != value) { collapsibleMaxPerSession = value }
+  fun updateCollapsibleMinIntervalSeconds(value: Int?) =
+    setRedock(collapsibleMinIntervalSeconds != value) { collapsibleMinIntervalSeconds = value }
 
   /**
    * Applied in place, from the anchor's next auction; no re-dock. Set on the anchor, not its
@@ -106,6 +112,8 @@ class RCTAnchorBannerView(context: Context) : View(context) {
       "close" -> view.controlStyle = AudienzzAnchoredBannerView.ControlStyle.CLOSE
     }
     collapsible?.let { view.collapsible = it }
+    collapsibleMaxPerSession?.let { view.collapsibleMaxPerSession = maxOf(0, it) }
+    collapsibleMinIntervalSeconds?.let { view.collapsibleMinIntervalSeconds = maxOf(0, it) }
     applyColors(view)
     // Must precede attach, which is where the ad joins the page.
     pageKey?.let { view.setScreen(it) }

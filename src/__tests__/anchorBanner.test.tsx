@@ -56,6 +56,8 @@ describe('AnchorBanner', () => {
     expect(props.position).toBeUndefined();
     expect(props.controlStyle).toBeUndefined();
     expect(props.collapsible).toBeUndefined();
+    expect(props.collapsibleMaxPerSession).toBeUndefined();
+    expect(props.collapsibleMinIntervalSeconds).toBeUndefined();
     expect(props.colors).toBeUndefined();
     // Always sent, so removing the prop clears the keys it set.
     expect(props.slotTargeting).toEqual({});
@@ -80,6 +82,8 @@ describe('AnchorBanner', () => {
           position="top"
           controlStyle="close"
           collapsible={false}
+          collapsibleMaxPerSession={2}
+          collapsibleMinIntervalSeconds={300}
           colors={colors}
           pageKey="article-1"
           slotTargeting={{ position: ' anchor_top ', zone: ['home', ''] }}
@@ -90,6 +94,8 @@ describe('AnchorBanner', () => {
       position: 'top',
       controlStyle: 'close',
       collapsible: false,
+      collapsibleMaxPerSession: 2,
+      collapsibleMinIntervalSeconds: 300,
       colors,
       pageKey: 'article-1',
       slotTargeting: { position: ['anchor_top'], zone: ['home'] },

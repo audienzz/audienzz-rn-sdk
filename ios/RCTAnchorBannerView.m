@@ -24,7 +24,8 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   static NSSet<NSString *> *props;
   static dispatch_once_t once;
   dispatch_once(&once, ^{
-    props = [NSSet setWithArray:@[ @"adConfigId", @"pageKey", @"position", @"controlStyle", @"collapsible" ]];
+    props = [NSSet setWithArray:@[ @"adConfigId", @"pageKey", @"position", @"controlStyle", @"collapsible",
+                                        @"collapsibleMaxPerSession", @"collapsibleMinIntervalSeconds" ]];
   });
   return props;
 }
@@ -106,6 +107,12 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   }
   if (self.collapsible != nil) {
     anchor.collapsible = self.collapsible.boolValue;
+  }
+  if (self.collapsibleMaxPerSession != nil) {
+    anchor.collapsibleMaxPerSession = MAX(0, self.collapsibleMaxPerSession.integerValue);
+  }
+  if (self.collapsibleMinIntervalSeconds != nil) {
+    anchor.collapsibleMinIntervalSeconds = MAX(0, self.collapsibleMinIntervalSeconds.integerValue);
   }
   [self applyColorsTo:anchor];
 

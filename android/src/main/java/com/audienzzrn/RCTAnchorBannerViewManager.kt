@@ -28,6 +28,14 @@ class RCTAnchorBannerViewManager : SimpleViewManager<RCTAnchorBannerView>() {
   @ReactProp(name = "collapsible")
   fun setCollapsible(view: RCTAnchorBannerView, value: Boolean?) = view.updateCollapsible(value)
 
+  @ReactProp(name = "collapsibleMaxPerSession")
+  fun setCollapsibleMaxPerSession(view: RCTAnchorBannerView, value: Int?) =
+    view.updateCollapsibleMaxPerSession(value)
+
+  @ReactProp(name = "collapsibleMinIntervalSeconds")
+  fun setCollapsibleMinIntervalSeconds(view: RCTAnchorBannerView, value: Int?) =
+    view.updateCollapsibleMinIntervalSeconds(value)
+
   @ReactProp(name = "colors")
   fun setColors(view: RCTAnchorBannerView, value: ReadableMap?) = view.updateColors(value)
 

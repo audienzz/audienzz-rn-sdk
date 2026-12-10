@@ -33,6 +33,10 @@
 @property(nonatomic, copy) NSString *controlStyle;
 /// Boolean; nil leaves it to the backend anchorConfig.
 @property(nonatomic, strong) NSNumber *collapsible;
+/// Integer; nil leaves it to the backend anchorConfig.
+@property(nonatomic, strong) NSNumber *collapsibleMaxPerSession;
+/// Integer seconds; nil leaves it to the backend anchorConfig.
+@property(nonatomic, strong) NSNumber *collapsibleMinIntervalSeconds;
 /// { background|hairline|tab|icon: { light, dark } } hex colors.
 @property(nonatomic, copy) NSDictionary *colors;
 /// Per-slot key-values ({ key: [values] }); applied in place, from the anchor's next auction.

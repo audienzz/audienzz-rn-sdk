@@ -159,8 +159,16 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
         if (!isPageActive) {
             return null;
         }
-        const { adConfigId, position, controlStyle, collapsible, colors, slotTargeting } =
-            this.props;
+        const {
+            adConfigId,
+            position,
+            controlStyle,
+            collapsible,
+            collapsibleMaxPerSession,
+            collapsibleMinIntervalSeconds,
+            colors,
+            slotTargeting,
+        } = this.props;
         return (
             <RNAnchorBannerView
                 ref={(ref: any) => {
@@ -173,6 +181,8 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
                 position={position}
                 controlStyle={controlStyle}
                 collapsible={collapsible}
+                collapsibleMaxPerSession={collapsibleMaxPerSession}
+                collapsibleMinIntervalSeconds={collapsibleMinIntervalSeconds}
                 colors={colors}
                 slotTargeting={normalizeSlotTargeting(slotTargeting)}
                 onAdLoaded={this.onAdLoaded}
