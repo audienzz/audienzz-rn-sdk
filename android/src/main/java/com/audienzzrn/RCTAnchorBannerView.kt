@@ -28,6 +28,9 @@ class RCTAnchorBannerView(context: Context) : View(context) {
   private var collapsible: Boolean? = null
   private var collapsibleMaxPerSession: Int? = null
   private var collapsibleMinIntervalSeconds: Int? = null
+  private var closeDuration: String? = null
+  private var showAfterScrollPoints: Double? = null
+  private var showAfterSeconds: Double? = null
   private var colors: ReadableMap? = null
   private var slotTargeting: Map<String, List<String>> = emptyMap()
 
@@ -44,6 +47,11 @@ class RCTAnchorBannerView(context: Context) : View(context) {
     setRedock(collapsibleMaxPerSession != value) { collapsibleMaxPerSession = value }
   fun updateCollapsibleMinIntervalSeconds(value: Int?) =
     setRedock(collapsibleMinIntervalSeconds != value) { collapsibleMinIntervalSeconds = value }
+  fun updateCloseDuration(value: String?) = setRedock(closeDuration != value) { closeDuration = value }
+  fun updateShowAfterScrollPoints(value: Double?) =
+    setRedock(showAfterScrollPoints != value) { showAfterScrollPoints = value }
+  fun updateShowAfterSeconds(value: Double?) =
+    setRedock(showAfterSeconds != value) { showAfterSeconds = value }
 
   /**
    * Applied in place, from the anchor's next auction; no re-dock. Set on the anchor, not its
@@ -114,6 +122,9 @@ class RCTAnchorBannerView(context: Context) : View(context) {
     collapsible?.let { view.collapsible = it }
     collapsibleMaxPerSession?.let { view.collapsibleMaxPerSession = maxOf(0, it) }
     collapsibleMinIntervalSeconds?.let { view.collapsibleMinIntervalSeconds = maxOf(0, it) }
+    applyCloseDuration(view)
+    showAfterScrollPoints?.let { view.showAfterScrollDp = maxOf(0.0, it).toFloat() }
+    showAfterSeconds?.let { view.showAfterSeconds = maxOf(0.0, it) }
     applyColors(view)
     // Must precede attach, which is where the ad joins the page.
     pageKey?.let { view.setScreen(it) }
@@ -200,5 +211,21 @@ class RCTAnchorBannerView(context: Context) : View(context) {
 
   companion object {
     private const val TAG = "RCTAnchorBannerView"
+  }
+
+  /** "session" | "page" | "<n>m|h|d" (case-insensitive); anything else leaves the backend/SDK value. */
+  private fun applyCloseDuration(view: AudienzzAnchoredBannerView) {
+    val raw = closeDuration?.trim()?.lowercase() ?: return
+    when (raw) {
+      "" -> return
+      "session" -> view.closeDuration = AudienzzAnchoredBannerView.CloseDuration.SESSION
+      "page" -> view.closeDuration = AudienzzAnchoredBannerView.CloseDuration.PAGE
+      else -> {
+        val factor = when (raw.last()) { 'm' -> 60L; 'h' -> 3600L; 'd' -> 86400L; else -> return }
+        val n = raw.dropLast(1).toLongOrNull()?.takeIf { it > 0 } ?: return
+        view.closeDurationSeconds = n * factor
+        view.closeDuration = AudienzzAnchoredBannerView.CloseDuration.TIMED
+      }
+    }
   }
 }

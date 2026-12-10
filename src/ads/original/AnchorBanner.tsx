@@ -166,6 +166,9 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
             collapsible,
             collapsibleMaxPerSession,
             collapsibleMinIntervalSeconds,
+            closeDuration,
+            showAfterScrollPoints,
+            showAfterSeconds,
             colors,
             slotTargeting,
         } = this.props;
@@ -183,6 +186,9 @@ export class AnchorBanner extends Component<AnchorBannerProps, AnchorBannerState
                 collapsible={collapsible}
                 collapsibleMaxPerSession={collapsibleMaxPerSession}
                 collapsibleMinIntervalSeconds={collapsibleMinIntervalSeconds}
+                closeDuration={closeDuration}
+                showAfterScrollPoints={showAfterScrollPoints}
+                showAfterSeconds={showAfterSeconds}
                 colors={colors}
                 slotTargeting={normalizeSlotTargeting(slotTargeting)}
                 onAdLoaded={this.onAdLoaded}

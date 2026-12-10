@@ -36,6 +36,17 @@ class RCTAnchorBannerViewManager : SimpleViewManager<RCTAnchorBannerView>() {
   fun setCollapsibleMinIntervalSeconds(view: RCTAnchorBannerView, value: Int?) =
     view.updateCollapsibleMinIntervalSeconds(value)
 
+  @ReactProp(name = "closeDuration")
+  fun setCloseDuration(view: RCTAnchorBannerView, value: String?) = view.updateCloseDuration(value)
+
+  @ReactProp(name = "showAfterScrollPoints")
+  fun setShowAfterScrollPoints(view: RCTAnchorBannerView, value: Double?) =
+    view.updateShowAfterScrollPoints(value)
+
+  @ReactProp(name = "showAfterSeconds")
+  fun setShowAfterSeconds(view: RCTAnchorBannerView, value: Double?) =
+    view.updateShowAfterSeconds(value)
+
   @ReactProp(name = "colors")
   fun setColors(view: RCTAnchorBannerView, value: ReadableMap?) = view.updateColors(value)
 

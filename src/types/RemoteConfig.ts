@@ -158,6 +158,19 @@ export interface AnchorBannerProps extends AdEvents {
    * `anchorConfig.collapsibleMinIntervalSeconds`, else none.
    */
   collapsibleMinIntervalSeconds?: number;
+  /**
+   * How long a close (`controlStyle` `close`) keeps the anchor away: `session` (rest of the app
+   * session), `page` (until the next page / re-mount) or a time like `30m`, `24h`, `7d` (kept across
+   * app restarts). Omitted: backend `anchorConfig.closeDuration`, else `session`.
+   */
+  closeDuration?: 'session' | 'page' | string;
+  /**
+   * Show the anchor only after the user scrolled this many points/dp. Omitted: backend
+   * `anchorConfig.showAfterScrollPoints`, else at once.
+   */
+  showAfterScrollPoints?: number;
+  /** Show the anchor only after this many seconds. Omitted: backend `anchorConfig.showAfterSeconds`, else at once. */
+  showAfterSeconds?: number;
   colors?: AnchorBannerColors;
   /** The page this anchor belongs to; omitted, the page current when it mounted. */
   pageKey?: string;

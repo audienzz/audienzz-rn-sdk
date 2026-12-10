@@ -37,6 +37,12 @@
 @property(nonatomic, strong) NSNumber *collapsibleMaxPerSession;
 /// Integer seconds; nil leaves it to the backend anchorConfig.
 @property(nonatomic, strong) NSNumber *collapsibleMinIntervalSeconds;
+/// "session", "page" or "<n>m|h|d"; nil leaves it to the backend anchorConfig.
+@property(nonatomic, copy) NSString *closeDuration;
+/// Points; nil leaves it to the backend anchorConfig.
+@property(nonatomic, strong) NSNumber *showAfterScrollPoints;
+/// Seconds; nil leaves it to the backend anchorConfig.
+@property(nonatomic, strong) NSNumber *showAfterSeconds;
 /// { background|hairline|tab|icon: { light, dark } } hex colors.
 @property(nonatomic, copy) NSDictionary *colors;
 /// Per-slot key-values ({ key: [values] }); applied in place, from the anchor's next auction.

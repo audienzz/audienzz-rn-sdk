@@ -25,7 +25,8 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   static dispatch_once_t once;
   dispatch_once(&once, ^{
     props = [NSSet setWithArray:@[ @"adConfigId", @"pageKey", @"position", @"controlStyle", @"collapsible",
-                                        @"collapsibleMaxPerSession", @"collapsibleMinIntervalSeconds" ]];
+                                        @"collapsibleMaxPerSession", @"collapsibleMinIntervalSeconds",
+                                        @"closeDuration", @"showAfterScrollPoints", @"showAfterSeconds" ]];
   });
   return props;
 }
@@ -82,6 +83,33 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
 
 #pragma mark - Docking
 
+/// "session" | "page" | "<n>m|h|d" (case-insensitive); anything else leaves the backend/SDK value.
+- (void)applyCloseDurationTo:(AUAnchoredBannerView *)anchor {
+  NSString *raw = [[self.closeDuration stringByTrimmingCharactersInSet:NSCharacterSet.whitespaceCharacterSet]
+      lowercaseString];
+  if (raw.length == 0) {
+    return;
+  }
+  if ([raw isEqualToString:@"session"]) {
+    anchor.closeDuration = AUAnchoredBannerCloseDurationSession;
+    return;
+  }
+  if ([raw isEqualToString:@"page"]) {
+    anchor.closeDuration = AUAnchoredBannerCloseDurationPage;
+    return;
+  }
+  unichar unit = [raw characterAtIndex:raw.length - 1];
+  double factor = unit == 'm' ? 60 : unit == 'h' ? 3600 : unit == 'd' ? 86400 : 0;
+  NSString *number = [raw substringToIndex:raw.length - 1];
+  NSScanner *scanner = [NSScanner scannerWithString:number];
+  NSInteger n = 0;
+  if (factor == 0 || ![scanner scanInteger:&n] || !scanner.isAtEnd || n <= 0) {
+    return;
+  }
+  anchor.closeDurationSeconds = n * factor;
+  anchor.closeDuration = AUAnchoredBannerCloseDurationTimed;
+}
+
 - (void)dockIfPossible {
   if (self.anchor != nil || self.window == nil) return;
   if (self.adConfigId.length == 0) {
@@ -113,6 +141,13 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   }
   if (self.collapsibleMinIntervalSeconds != nil) {
     anchor.collapsibleMinIntervalSeconds = MAX(0, self.collapsibleMinIntervalSeconds.integerValue);
+  }
+  [self applyCloseDurationTo:anchor];
+  if (self.showAfterScrollPoints != nil) {
+    anchor.showAfterScrollPoints = MAX(0, self.showAfterScrollPoints.doubleValue);
+  }
+  if (self.showAfterSeconds != nil) {
+    anchor.showAfterSeconds = MAX(0, self.showAfterSeconds.doubleValue);
   }
   [self applyColorsTo:anchor];
 
