@@ -47,6 +47,9 @@ RCT_EXPORT_VIEW_PROPERTY(onAdOpened, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onAdClosed, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onCollapseChanged, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onClose, RCTBubblingEventBlock)
+RCT_EXPORT_VIEW_PROPERTY(onInlineHeightChanged, RCTBubblingEventBlock)
+// `inline` is a C keyword: the native property is `inlineMode`.
+RCT_REMAP_VIEW_PROPERTY(inline, inlineMode, BOOL)
 
 RCT_EXPORT_METHOD(setCollapsed:(nonnull NSNumber *)reactTag collapsed:(BOOL)collapsed) {
   dispatch_async(dispatch_get_main_queue(), ^{

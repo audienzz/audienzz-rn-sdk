@@ -26,7 +26,8 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   dispatch_once(&once, ^{
     props = [NSSet setWithArray:@[ @"adConfigId", @"pageKey", @"position", @"controlStyle", @"collapsible",
                                         @"collapsibleMaxPerSession", @"collapsibleMinIntervalSeconds",
-                                        @"closeDuration", @"showAfterScrollPoints", @"showAfterSeconds" ]];
+                                        @"closeDuration", @"showAfterScrollPoints", @"showAfterSeconds",
+                                        @"inlineMode", @"inline" ]];
   });
   return props;
 }
@@ -166,6 +167,10 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
     RCTAnchorBannerView *strongSelf = weakSelf;
     if (strongSelf.onClose) strongSelf.onClose(@{});
   };
+  anchor.onInlineHeightChanged = ^(CGFloat height) {
+    RCTAnchorBannerView *strongSelf = weakSelf;
+    if (strongSelf.onInlineHeightChanged) strongSelf.onInlineHeightChanged(@{@"height" : @(height)});
+  };
   // Must precede attach, which is where the ad joins the page.
   if (self.pageKey.length > 0) {
     [anchor.banner setScreen:self.pageKey];
@@ -174,7 +179,13 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   [RCTAudienzzViewUtils applySlotTargeting:self.slotTargeting toOwner:anchor.banner];
 
   self.anchor = anchor;
-  [anchor attachTo:host];
+  // Inline, taps reach the ad in this view; docked, this view is only a placeholder.
+  self.userInteractionEnabled = self.inlineMode;
+  if (self.inlineMode) {
+    [anchor attachInlineTo:self rootViewController:host];
+  } else {
+    [anchor attachTo:host];
+  }
 }
 
 - (void)removeAnchor {
@@ -183,7 +194,9 @@ static NSSet<NSString *> *RCTAnchorRedockProps(void) {
   anchor.delegate = nil;
   anchor.onCollapseChanged = nil;
   anchor.onClose = nil;
+  anchor.onInlineHeightChanged = nil;
   [anchor detach];
+  if (self.inlineMode && self.onInlineHeightChanged) self.onInlineHeightChanged(@{@"height" : @0});
 }
 
 /// The top of the view-controller hierarchy this view is in: the window's root view controller,

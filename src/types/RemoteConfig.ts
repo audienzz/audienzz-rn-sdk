@@ -172,6 +172,12 @@ export interface AnchorBannerProps extends AdEvents {
   /** Show the anchor only after this many seconds. Omitted: backend `anchorConfig.showAfterSeconds`, else at once. */
   showAfterSeconds?: number;
   colors?: AnchorBannerColors;
+  /**
+   * Inline mode: the anchor is a normal view at the place you render it (e.g. above a custom tab
+   * bar) and takes space in your layout instead of docking to the screen edge. Full width; its
+   * height is 0 until the first ad and then the ad's plus the tab's. Default `false` (docked).
+   */
+  inline?: boolean;
   /** The page this anchor belongs to; omitted, the page current when it mounted. */
   pageKey?: string;
   /**
@@ -187,4 +193,6 @@ export interface AnchorBannerProps extends AdEvents {
   onCollapseChanged?(collapsed: boolean): void;
   /** The reader closed the anchor (`controlStyle="close"`). */
   onClose?(): void;
+  /** Inline mode: the anchor's height in points/dp whenever it changes (0 while empty). */
+  onInlineHeightChanged?(height: number): void;
 }

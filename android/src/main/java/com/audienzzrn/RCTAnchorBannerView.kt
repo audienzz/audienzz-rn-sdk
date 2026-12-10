@@ -4,7 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.util.Log
-import android.view.View
+import android.widget.FrameLayout
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.ReactContext
 import com.facebook.react.bridge.ReadableMap
@@ -15,11 +15,12 @@ import com.google.android.gms.ads.LoadAdError
 import org.audienzz.mobile.AudienzzAnchoredBannerView
 
 /**
- * Ties an [AudienzzAnchoredBannerView] to the React tree. The view itself takes no space: while it
- * is attached to a window the anchor is docked to the activity's content view (the React root view
- * shrinks by its height); detached (unmounted, or its screen replaced), the anchor is removed.
+ * Ties an [AudienzzAnchoredBannerView] to the React tree. Docked, the view itself takes no space:
+ * while it is attached to a window the anchor is docked to the activity's content view (the React
+ * root view shrinks by its height). Inline, the anchor lives in this view, which JS sizes from
+ * `onInlineHeightChanged`. Detached (unmounted, or its screen replaced), the anchor is removed.
  */
-class RCTAnchorBannerView(context: Context) : View(context) {
+class RCTAnchorBannerView(context: Context) : FrameLayout(context) {
 
   private var adConfigId: String? = null
   private var pageKey: String? = null
@@ -31,6 +32,7 @@ class RCTAnchorBannerView(context: Context) : View(context) {
   private var closeDuration: String? = null
   private var showAfterScrollPoints: Double? = null
   private var showAfterSeconds: Double? = null
+  private var inlineMode = false
   private var colors: ReadableMap? = null
   private var slotTargeting: Map<String, List<String>> = emptyMap()
 
@@ -52,6 +54,26 @@ class RCTAnchorBannerView(context: Context) : View(context) {
     setRedock(showAfterScrollPoints != value) { showAfterScrollPoints = value }
   fun updateShowAfterSeconds(value: Double?) =
     setRedock(showAfterSeconds != value) { showAfterSeconds = value }
+  fun updateInline(value: Boolean) = setRedock(inlineMode != value) { inlineMode = value }
+
+  // Yoga lays this view out without Android's layout pass reaching the anchor inside it.
+  override fun requestLayout() {
+    super.requestLayout()
+    removeCallbacks(measureAndLayout)
+    post(measureAndLayout)
+  }
+
+  /** Inline: the anchor at its own height (JS sizes this view from onInlineHeightChanged). */
+  private val measureAndLayout = Runnable {
+    val view = anchor?.takeIf { inlineMode && it.parent === this } ?: return@Runnable
+    view.measure(
+      MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+      MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+    )
+    view.layout(0, 0, width, view.measuredHeight)
+    // GAM's geometry observers need the notification Yoga's manual layout skips.
+    viewTreeObserver.takeIf { it.isAlive }?.dispatchOnGlobalLayout()
+  }
 
   /**
    * Applied in place, from the anchor's next auction; no re-dock. Set on the anchor, not its
@@ -164,7 +186,16 @@ class RCTAnchorBannerView(context: Context) : View(context) {
     view.onClose = { emit("onClose", Arguments.createMap()) }
 
     anchor = view
-    view.attach(activity)
+    if (inlineMode) {
+      val density = resources.displayMetrics.density
+      view.onInsetChanged = { px ->
+        val height = px / density.toDouble()
+        emit("onInlineHeightChanged", Arguments.createMap().apply { putDouble("height", height) })
+      }
+      view.attachInline(this)
+    } else {
+      view.attach(activity)
+    }
   }
 
   private fun removeAnchor() {
@@ -174,7 +205,11 @@ class RCTAnchorBannerView(context: Context) : View(context) {
     view.onAdSizeChanged = null
     view.onCollapseChanged = null
     view.onClose = null
+    view.onInsetChanged = null
     view.detach()
+    if (inlineMode) {
+      emit("onInlineHeightChanged", Arguments.createMap().apply { putDouble("height", 0.0) })
+    }
   }
 
   private fun applyColors(view: AudienzzAnchoredBannerView) {
