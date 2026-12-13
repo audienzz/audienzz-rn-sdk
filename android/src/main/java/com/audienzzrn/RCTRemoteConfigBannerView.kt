@@ -213,11 +213,15 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
       // Adaptive: AudienzzRemoteBannerView.createAdFromConfig reads `this.width` to compute
       // the adaptive AdSize. In the RN bridge the view hierarchy has 0×0 dimensions until
       // onAdLoaded fires, so `this.width` would be 0 → AdSize width 0 → GAM HTTP 400.
-      // Pre-measure with the real screen width so the value is available synchronously,
-      // before the config-fetch coroutine resumes on the Main dispatcher.
-      val screenWidthPx = resources.displayMetrics.widthPixels
-      Log.d(TAG, "Adaptive mode, pre-measuring with screen width: ${screenWidthPx}px")
-      bannerView.layoutParams = LayoutParams(screenWidthPx, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+      // Pre-measure so the value is available synchronously, before the config-fetch coroutine
+      // resumes on the Main dispatcher: with the width React Native already gave this slot, else
+      // the screen width. The slot's own width matters for the ad config's fit filter, which drops
+      // the sizes wider than the slot (a padded or split-screen slot is narrower than the screen).
+      val screenWidthPx = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+      Log.d(TAG, "Adaptive mode, pre-measuring with width: ${screenWidthPx}px")
+      // MATCH_PARENT, so the banner keeps following the slot after rotation or split screen; the
+      // manual measure below only gives it a width before React Native's first layout.
+      bannerView.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
       bannerView.measure(
         MeasureSpec.makeMeasureSpec(screenWidthPx, MeasureSpec.EXACTLY),
         MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
