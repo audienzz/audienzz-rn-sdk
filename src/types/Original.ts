@@ -28,7 +28,7 @@ export interface OriginalBannerProps
 
 /**
  * An interstitial's formats and API frameworks are not props: they are backend-controlled, and a
- * hand-built interstitial asks for banner and video with MRAID 1/2/3 + OMID 1.
+ * hand-built interstitial asks for banner only with MRAID 1/2/3 + OMID 1.
  */
 export interface OriginalInterstitialProps
   extends Omit<BaseAdProps, 'style'>,
