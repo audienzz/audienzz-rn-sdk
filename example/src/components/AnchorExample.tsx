@@ -23,12 +23,16 @@ const BRAND = {
 /**
  * An anchor docked to the bottom (or top) of the screen. The list is laid out inside the safe area,
  * so it ends above the anchor on iOS; on Android the app's root view shrinks instead.
+ *
+ * "Inline" shows the other mode: the anchor is a normal view above the app's own tab bar (a
+ * stand-in here) and takes space in the layout.
  */
 export default function AnchorExample({ onBack }: { onBack: () => void }) {
   const anchor = useRef<AnchorBanner>(null);
   const [control, setControl] = useState<Control>('collapse');
   const [top, setTop] = useState(false);
   const [branded, setBranded] = useState(false);
+  const [inline, setInline] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [log, setLog] = useState<string[]>([]);
   const add = (line: string) => {
@@ -59,6 +63,10 @@ export default function AnchorExample({ onBack }: { onBack: () => void }) {
           label={collapsed ? 'Expand' : 'Collapse'}
           onPress={() => anchor.current?.setCollapsed(!collapsed)}
         />
+        <Button
+          label={inline ? 'Inline' : 'Docked'}
+          onPress={() => setInline(!inline)}
+        />
       </View>
       {log.map((line, i) => (
         <Text key={i} style={styles.log}>
@@ -75,6 +83,8 @@ export default function AnchorExample({ onBack }: { onBack: () => void }) {
       </ScrollView>
       <AnchorBanner
         ref={anchor}
+        inline={inline}
+        onInlineHeightChanged={(h) => add(`inline height ${Math.round(h)}`)}
         adConfigId={REMOTE_CONFIG.anchorBannerId}
         controlStyle={control}
         position={top ? 'top' : 'bottom'}
@@ -88,6 +98,11 @@ export default function AnchorExample({ onBack }: { onBack: () => void }) {
         }}
         onClose={() => add('closed for this session')}
       />
+      {inline && (
+        <View style={styles.tabBar}>
+          <Text style={styles.tabBarText}>App tab bar</Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
@@ -117,4 +132,11 @@ const styles = StyleSheet.create({
     borderColor: '#ccc',
   },
   end: { textAlign: 'center', padding: 16, color: '#999' },
+  tabBar: {
+    height: 56,
+    backgroundColor: '#37474F',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabBarText: { color: '#ECEFF1' },
 });

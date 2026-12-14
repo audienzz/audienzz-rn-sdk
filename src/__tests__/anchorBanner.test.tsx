@@ -23,6 +23,10 @@ jest.mock('react-native', () => ({
 
 (globalThis as any).IS_REACT_ACT_ENVIRONMENT = true;
 
+/** The mocked StyleSheet does not flatten arrays. */
+const flat = (style: any): any =>
+  Array.isArray(style) ? Object.assign({}, ...style) : style;
+
 /** Native's page-impression broadcast, as pageRegistry receives it. */
 function nativePageImpression(page: string) {
   const listener = (
@@ -56,6 +60,11 @@ describe('AnchorBanner', () => {
     expect(props.position).toBeUndefined();
     expect(props.controlStyle).toBeUndefined();
     expect(props.collapsible).toBeUndefined();
+    expect(props.collapsibleMaxPerSession).toBeUndefined();
+    expect(props.collapsibleMinIntervalSeconds).toBeUndefined();
+    expect(props.closeDuration).toBeUndefined();
+    expect(props.showAfterScrollPoints).toBeUndefined();
+    expect(props.showAfterSeconds).toBeUndefined();
     expect(props.colors).toBeUndefined();
     // Always sent, so removing the prop clears the keys it set.
     expect(props.slotTargeting).toEqual({});
@@ -80,6 +89,11 @@ describe('AnchorBanner', () => {
           position="top"
           controlStyle="close"
           collapsible={false}
+          collapsibleMaxPerSession={2}
+          collapsibleMinIntervalSeconds={300}
+          closeDuration="24h"
+          showAfterScrollPoints={300}
+          showAfterSeconds={2.5}
           colors={colors}
           pageKey="article-1"
           slotTargeting={{ position: ' anchor_top ', zone: ['home', ''] }}
@@ -90,6 +104,11 @@ describe('AnchorBanner', () => {
       position: 'top',
       controlStyle: 'close',
       collapsible: false,
+      collapsibleMaxPerSession: 2,
+      collapsibleMinIntervalSeconds: 300,
+      closeDuration: '24h',
+      showAfterScrollPoints: 300,
+      showAfterSeconds: 2.5,
       colors,
       pageKey: 'article-1',
       slotTargeting: { position: ['anchor_top'], zone: ['home'] },
@@ -116,6 +135,32 @@ describe('AnchorBanner', () => {
     nativePageImpression('home');
     expect(native(tree)).toBe(before);
     act(() => tree.unmount());
+  });
+
+  it('is a 0-size placeholder by default and takes no touches', () => {
+    setCurrentPage(createPage('home'));
+    const props = native(mount(<AnchorBanner adConfigId="9001" />)).props;
+    expect(props.inline).toBe(false);
+    expect(props.pointerEvents).toBe('none');
+    expect(flat(props.style)).toMatchObject({ width: 0, height: 0 });
+  });
+
+  it('inline takes the height native reports, full width', () => {
+    setCurrentPage(createPage('home'));
+    const onInlineHeightChanged = jest.fn();
+    const tree = mount(
+      <AnchorBanner adConfigId="9001" inline onInlineHeightChanged={onInlineHeightChanged} />
+    );
+    let props = native(tree).props;
+    expect(props.inline).toBe(true);
+    expect(props.pointerEvents).toBe('auto');
+    expect(flat(props.style)).toMatchObject({ width: '100%', height: 0 });
+    act(() => {
+      props.onInlineHeightChanged({ nativeEvent: { height: 84 } });
+    });
+    props = native(tree).props;
+    expect(flat(props.style)).toMatchObject({ height: 84 });
+    expect(onInlineHeightChanged).toHaveBeenCalledWith(84);
   });
 
   it('maps native events to the callbacks', () => {

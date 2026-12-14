@@ -32,6 +32,11 @@ RCT_EXPORT_VIEW_PROPERTY(pageKey, NSString)
 RCT_EXPORT_VIEW_PROPERTY(position, NSString)
 RCT_EXPORT_VIEW_PROPERTY(controlStyle, NSString)
 RCT_EXPORT_VIEW_PROPERTY(collapsible, NSNumber)
+RCT_EXPORT_VIEW_PROPERTY(collapsibleMaxPerSession, NSNumber)
+RCT_EXPORT_VIEW_PROPERTY(collapsibleMinIntervalSeconds, NSNumber)
+RCT_EXPORT_VIEW_PROPERTY(closeDuration, NSString)
+RCT_EXPORT_VIEW_PROPERTY(showAfterScrollPoints, NSNumber)
+RCT_EXPORT_VIEW_PROPERTY(showAfterSeconds, NSNumber)
 RCT_EXPORT_VIEW_PROPERTY(colors, NSDictionary)
 RCT_EXPORT_VIEW_PROPERTY(slotTargeting, NSDictionary)
 RCT_EXPORT_VIEW_PROPERTY(onAdLoaded, RCTBubblingEventBlock)
@@ -42,6 +47,9 @@ RCT_EXPORT_VIEW_PROPERTY(onAdOpened, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onAdClosed, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onCollapseChanged, RCTBubblingEventBlock)
 RCT_EXPORT_VIEW_PROPERTY(onClose, RCTBubblingEventBlock)
+RCT_EXPORT_VIEW_PROPERTY(onInlineHeightChanged, RCTBubblingEventBlock)
+// `inline` is a C keyword: the native property is `inlineMode`.
+RCT_REMAP_VIEW_PROPERTY(inline, inlineMode, BOOL)
 
 RCT_EXPORT_METHOD(setCollapsed:(nonnull NSNumber *)reactTag collapsed:(BOOL)collapsed) {
   dispatch_async(dispatch_get_main_queue(), ^{

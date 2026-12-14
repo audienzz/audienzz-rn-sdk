@@ -132,9 +132,11 @@ class RNTargetingClass {
   clearAccessControlList(): Promise<void> {
     return NativeModulesCombined.AudienzzTargetingModule.clearAccessControlList();
   }
+  /** Sets a global key to one value, replacing the values it already has. */
   addGlobalTargeting(key: string, value: string): Promise<void> {
     return NativeModulesCombined.AudienzzTargetingModule.addGlobalTargeting(key, value);
   }
+  /** Sets a global key to one or more values, replacing the values it already has. */
   addGlobalTargetingSet(key: string, values: string[]): Promise<void> {
     return NativeModulesCombined.AudienzzTargetingModule.addGlobalTargetingSet(
       key,
