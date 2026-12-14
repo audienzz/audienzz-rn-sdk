@@ -3,7 +3,7 @@ import path from 'path';
 
 /**
  * An interstitial's formats and API frameworks are backend-controlled on every platform: the ad
- * config's `prebidConfig.format` / `prebidConfig.apis`, else banner + video with MRAID 1/2/3 +
+ * config's `prebidConfig.format` / `prebidConfig.apis`, else banner only with MRAID 1/2/3 +
  * OMID 1. So no interstitial exposes them as a prop — neither in the JS types nor in either native
  * view manager, where a leftover declaration would quietly keep the override alive.
  */

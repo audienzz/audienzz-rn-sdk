@@ -1041,7 +1041,7 @@ Keep `slotKey` fixed for the life of the view; use it as the React `key` too, so
 
 ### Interstitial formats and API frameworks — breaking
 
-An interstitial's formats and API frameworks are backend-controlled: the ad config's `prebidConfig.format` (`banner` / `video` / `bannerAndVideo`, default `bannerAndVideo`) and `prebidConfig.apis` (default `[3, 5, 6, 7]`), validated identically on iOS and Android and read once per accepted load. `OriginalInterstitial` no longer takes `adFormats` or `apiParameters`; a hand-built interstitial always uses the defaults, and `RemoteConfigInterstitial` uses its ad config. See [docs/interstitial-capabilities.md](docs/interstitial-capabilities.md).
+An interstitial's formats and API frameworks are backend-controlled: the ad config's `prebidConfig.format` (`banner` / `video` / `bannerAndVideo`, default `banner`; the default needs iOS SDK > 0.4.8 / Android SDK > 0.3.7, older native versions default to `bannerAndVideo`) and `prebidConfig.apis` (default `[3, 5, 6, 7]`), validated identically on iOS and Android and read once per accepted load. `OriginalInterstitial` no longer takes `adFormats` or `apiParameters`; a hand-built interstitial always uses the defaults, and `RemoteConfigInterstitial` uses its ad config. See [docs/interstitial-capabilities.md](docs/interstitial-capabilities.md).
 
 ### Interstitial Ad (Remote Config)
 
