@@ -186,7 +186,7 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
 
       override fun onAdFailedToLoad(error: LoadAdError) {
         Log.e(TAG, "Ad failed to load: ${error.message}")
-        handleAdFailed(error.message)
+        handleAdFailed(error.message, error.code)
       }
 
       override fun onAdClicked() {
@@ -213,11 +213,15 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
       // Adaptive: AudienzzRemoteBannerView.createAdFromConfig reads `this.width` to compute
       // the adaptive AdSize. In the RN bridge the view hierarchy has 0×0 dimensions until
       // onAdLoaded fires, so `this.width` would be 0 → AdSize width 0 → GAM HTTP 400.
-      // Pre-measure with the real screen width so the value is available synchronously,
-      // before the config-fetch coroutine resumes on the Main dispatcher.
-      val screenWidthPx = resources.displayMetrics.widthPixels
-      Log.d(TAG, "Adaptive mode, pre-measuring with screen width: ${screenWidthPx}px")
-      bannerView.layoutParams = LayoutParams(screenWidthPx, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
+      // Pre-measure so the value is available synchronously, before the config-fetch coroutine
+      // resumes on the Main dispatcher: with the width React Native already gave this slot, else
+      // the screen width. The slot's own width matters for the ad config's fit filter, which drops
+      // the sizes wider than the slot (a padded or split-screen slot is narrower than the screen).
+      val screenWidthPx = width.takeIf { it > 0 } ?: resources.displayMetrics.widthPixels
+      Log.d(TAG, "Adaptive mode, pre-measuring with width: ${screenWidthPx}px")
+      // MATCH_PARENT, so the banner keeps following the slot after rotation or split screen; the
+      // manual measure below only gives it a width before React Native's first layout.
+      bannerView.layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.CENTER_HORIZONTAL)
       bannerView.measure(
         MeasureSpec.makeMeasureSpec(screenWidthPx, MeasureSpec.EXACTLY),
         MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
@@ -254,11 +258,15 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
   /**
    * The reservation is only a placeholder. A 320x50 fill must not remain in a centered 300x250
    * child after JS shrinks the host to 50 dp (which placed the ad ABOVE its slot).
+   *
+   * Only the height follows the ad. The child keeps the slot's width (the ad view inside centers
+   * itself): its width is what the ad config's size mapping and fit filter read as the slot, and an
+   * ad-wide child made a full-width slot look as narrow as its first ad after a rotation.
    */
   private fun fitChildTo(adSize: AdSize?) {
     if (adSize == null || adSize.width <= 0 || adSize.height <= 0) return
     remoteConfigBannerView?.layoutParams = LayoutParams(
-      adSize.getWidthInPixels(context),
+      LayoutParams.MATCH_PARENT,
       adSize.getHeightInPixels(context),
       Gravity.TOP or Gravity.CENTER_HORIZONTAL
     )
@@ -274,9 +282,11 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
     emitReactEvent("onAdSizeChanged", size)
   }
 
-  private fun handleAdFailed(message: String) {
+  private fun handleAdFailed(message: String, code: Int) {
     val error: WritableMap = Arguments.createMap()
     error.putString("message", message)
+    // iOS always sent the code; e.g. 1001: no ad config size fits the slot (NO_FITTING_SIZE_ERROR_CODE).
+    error.putInt("code", code)
 
     emitReactEvent("onAdFailedToLoad", error)
   }

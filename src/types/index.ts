@@ -44,7 +44,11 @@ import type {
   AnchorBannerColors,
   SlotTargeting,
 } from './RemoteConfig';
-import { DEFAULT_REFRESH_TIME_SECONDS, DEFAULT_PREFETCH_DISTANCE_DP } from './RemoteConfigTypes';
+import {
+  DEFAULT_REFRESH_TIME_SECONDS,
+  DEFAULT_PREFETCH_DISTANCE_DP,
+  NO_FITTING_SIZE_ERROR_CODE,
+} from './RemoteConfigTypes';
 import type {
   RemoteAdConfiguration,
   RemotePublisherConfiguration,
@@ -60,7 +64,7 @@ import type {
   WidthStrategy,
 } from './RemoteConfigTypes';
 
-export { DEFAULT_REFRESH_TIME_SECONDS, DEFAULT_PREFETCH_DISTANCE_DP };
+export { DEFAULT_REFRESH_TIME_SECONDS, DEFAULT_PREFETCH_DISTANCE_DP, NO_FITTING_SIZE_ERROR_CODE };
 
 export type {
   AdEvents,

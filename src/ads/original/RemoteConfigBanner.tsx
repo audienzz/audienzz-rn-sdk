@@ -28,6 +28,7 @@ import {
 import type { ViewStyle } from 'react-native';
 import type { RemoteConfigBannerProps } from '../../types';
 import { normalizeSlotTargeting } from '../../types/RemoteConfig';
+import { NO_FITTING_SIZE_ERROR_CODE } from '../../types/RemoteConfigTypes';
 import { getCurrentPage, pageKeyOf } from '../../pageRegistry';
 import {
     AudienzzPageContext,
@@ -170,6 +171,19 @@ export class RemoteConfigBanner extends Component<
         }
     };
 
+    _onAdFailedToLoad = (event: any) => {
+        // The ad config's size mapping or fit filter left no size for this slot: native removed the
+        // ad it showed and requests nothing, so drop its size and let the slot fall back to its style.
+        const code = event?.nativeEvent?.code ?? event?.code;
+        if (code === NO_FITTING_SIZE_ERROR_CODE &&
+            (this.state.width !== undefined || this.state.height !== undefined)) {
+            this.setState({ width: undefined, height: undefined });
+        }
+        if (this.props.onAdFailedToLoad) {
+            this.props.onAdFailedToLoad(event);
+        }
+    };
+
     _onAdLoaded = (event: any) => {
         // iOS reports every size through onAdSizeChanged, the shown one: GAM's size at load can be
         // the one native holds back while it finds the Prebid creative's, and sizing to it here
@@ -219,7 +233,7 @@ export class RemoteConfigBanner extends Component<
                     style={nativeStyle}
                     onAdLoaded={this._onAdLoaded}
                     onAdSizeChanged={this._onAdSizeChanged}
-                    onAdFailedToLoad={onAdFailedToLoad}
+                    onAdFailedToLoad={this._onAdFailedToLoad}
                     ref={(ref) => {
                         this.nativeRef = ref;
                     }}

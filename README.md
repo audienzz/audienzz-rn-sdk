@@ -987,6 +987,16 @@ If adaptive banners are enabled in the remote configuration, and you don't provi
 />
 ```
 
+#### Sizes per slot
+
+The ad config can pick the sizes by the space the slot has: `config.sizeMapping` (size lists per
+slot width and window height, e.g. 970x250 on a landscape tablet, 320x50 on a phone) and
+`config.fitFilter` (only sizes that fit the slot and the window). Both are backend-only. When no
+size is left, nothing is requested and `onAdFailedToLoad` gets `code` `NO_FITTING_SIZE_ERROR_CODE`
+(1001); the banner drops the size of an ad it showed before, so collapse your wrapper too if it
+reserves space. Once the slot is resized (rotation, split screen) and a size fits, the banner
+loads again by itself. See [docs/ad-sizes-per-slot.md](docs/ad-sizes-per-slot.md).
+
 #### When the auction starts
 
 A `RemoteConfigBanner` waits until the slot comes within the prefetch margin before auctioning. Both settings come from the ad config only — `lazyLoad` (default `true`) and `prefetchDistanceDp` (default `0` dp/pt: no prefetch; earlier releases used a hidden `200`) — so a placement is tuned in the backend, behaves the same on every platform, and changes without an app release. There are no props for them.

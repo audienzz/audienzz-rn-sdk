@@ -118,3 +118,10 @@ export interface RemotePublisherConfiguration {
     ortb?: OrtbConfig;
     ios?: IosConfig;
 }
+
+/**
+ * `onAdFailedToLoad` code of a remote-config banner whose ad config's size mapping or fit filter
+ * leaves no GAM size for the slot: nothing is requested, and `RemoteConfigBanner` drops the size of
+ * an ad it showed before. Collapse the slot. Same code in the native SDKs and Flutter.
+ */
+export const NO_FITTING_SIZE_ERROR_CODE = 1001;

@@ -1,7 +1,7 @@
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
 import { RemoteConfigBanner } from '../ads/original/RemoteConfigBanner';
-import { DEFAULT_PREFETCH_DISTANCE_DP } from '../types';
+import { DEFAULT_PREFETCH_DISTANCE_DP, NO_FITTING_SIZE_ERROR_CODE } from '../types';
 
 jest.mock('react-native', () => ({
   Platform: { OS: 'ios', select: (options: any) => options.default },
@@ -132,6 +132,29 @@ describe('RemoteConfigBanner sized to the Prebid creative', () => {
     expect(height()).toBe(250);
     act(() => native().props.onAdSizeChanged({ nativeEvent: { width: 320, height: 50 } }));
     expect(height()).toBe(50);
+    act(() => tree.unmount());
+  });
+});
+
+describe('RemoteConfigBanner when no size fits', () => {
+  it('drops the shown ad size on code 1001 and still reports the failure', () => {
+    let tree!: renderer.ReactTestRenderer;
+    const failed = jest.fn();
+    act(() => { tree = renderer.create(<RemoteConfigBanner adConfigId="48" style={{ width: '100%' }} onAdFailedToLoad={failed} />); });
+    const native = () => tree.root.findByType('MockRemoteConfigBanner' as any);
+    const outerStyle = () => Object.assign({}, ...tree.root.findByType('View' as any).props.style);
+    act(() => native().props.onAdSizeChanged({ nativeEvent: { width: 970, height: 250 } }));
+    expect(outerStyle().height).toBe(250);
+
+    const event = { nativeEvent: { code: NO_FITTING_SIZE_ERROR_CODE, message: 'No configured ad size fits the slot' } };
+    act(() => native().props.onAdFailedToLoad(event));
+    expect(outerStyle().height).toBeUndefined();
+    expect(failed).toHaveBeenCalledWith(event);
+
+    // Any other failure (a no-fill on refresh) keeps the ad's size.
+    act(() => native().props.onAdSizeChanged({ nativeEvent: { width: 320, height: 50 } }));
+    act(() => native().props.onAdFailedToLoad({ nativeEvent: { code: 3, message: 'No fill' } }));
+    expect(outerStyle().height).toBe(50);
     act(() => tree.unmount());
   });
 });
