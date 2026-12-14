@@ -160,7 +160,7 @@ function ArticleScreen({ route }: { route: { key: string } }) {
 Keep `slotKey` stable and unique within the page; it identifies the placement, not its numeric
 `au_slot` (the SDK assigns that). Reserve the expected height **before** the ad loads;
 `AudienzzBanner` mounts the placeholder, loads and disposes for you. The backend owns lazy loading
-(default `true`), prefetch distance (default `0`, i.e. load on reaching the viewport), slot
+(default `true`), prefetch distance (default `200`; `0` loads on reaching the viewport), slot
 clearing and refresh settings — see [Keep ad views mounted](#keep-ad-views-mounted).
 
 The page wrapper binds the banner to its route instance and waits for navigation focus. Retained
@@ -999,7 +999,7 @@ loads again by itself. See [docs/ad-sizes-per-slot.md](docs/ad-sizes-per-slot.md
 
 #### When the auction starts
 
-A `RemoteConfigBanner` waits until the slot comes within the prefetch margin before auctioning. Both settings come from the ad config only — `lazyLoad` (default `true`) and `prefetchDistanceDp` (default `0` dp/pt: no prefetch; earlier releases used a hidden `200`) — so a placement is tuned in the backend, behaves the same on every platform, and changes without an app release. There are no props for them.
+A `RemoteConfigBanner` waits until the slot comes within the prefetch margin before auctioning. Both settings come from the ad config only — `lazyLoad` (default `true`) and `prefetchDistanceDp` (default `200` dp/pt; `0` = no prefetch) — so a placement is tuned in the backend, behaves the same on every platform, and changes without an app release. There are no props for them.
 
 > In a `FlatList`, the prefetch distance is usually the setting that matters: the ad component mounts many viewports ahead, so the margin — not the list — decides when the auction starts. If raising it in the ad config does not move the auction earlier, raise the list's `windowSize` / `initialNumToRender` instead.
 
