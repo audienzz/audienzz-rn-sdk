@@ -30,10 +30,9 @@ export interface PrebidConfig {
 export const DEFAULT_REFRESH_TIME_SECONDS = 0;
 
 /** Prefetch distance used when `prefetchDistanceDp` is absent or null in the
- *  remote payload: `0`, i.e. no prefetch — the auction starts when the slot
- *  reaches the viewport. Matches Android and iOS (earlier releases used a
- *  hidden 200). Flutter still falls back to 200. */
-export const DEFAULT_PREFETCH_DISTANCE_DP = 0;
+ *  remote payload: `200` dp/pt. Matches Android, iOS and Flutter. `0` turns
+ *  prefetch off (the auction starts when the slot reaches the viewport). */
+export const DEFAULT_PREFETCH_DISTANCE_DP = 200;
 
 export interface AdConfig {
     adType: string;
@@ -43,8 +42,8 @@ export interface AdConfig {
     refreshTimeSeconds?: number;
     /** Distance in logical pixels (dp/pt) before the view enters the viewport
      *  at which the Prebid demand fetch is started.
-     *  `undefined` when absent or null in the remote payload, which means no
-     *  prefetch ({@link DEFAULT_PREFETCH_DISTANCE_DP}).
+     *  `undefined` when absent or null in the remote payload, which means
+     *  {@link DEFAULT_PREFETCH_DISTANCE_DP} (200). `0` means no prefetch.
      *
      *  Has no practical effect when the ad is inside a `FlatList` / `SectionList`
      *  cell that is created just before it scrolls into view — use `isLazyLoad: false`

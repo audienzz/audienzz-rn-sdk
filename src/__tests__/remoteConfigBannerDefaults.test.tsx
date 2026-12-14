@@ -56,8 +56,8 @@ describe('RemoteConfigBanner delivery settings', () => {
     }
   });
 
-  it('documents the native default: no prefetch without prefetchDistanceDp', () => {
-    expect(DEFAULT_PREFETCH_DISTANCE_DP).toBe(0);
+  it('documents the native default: 200 without prefetchDistanceDp', () => {
+    expect(DEFAULT_PREFETCH_DISTANCE_DP).toBe(200);
   });
 });
 
