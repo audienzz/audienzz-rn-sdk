@@ -60,6 +60,14 @@ No analytics schema or refresh scheduling behavior changes. Rendering-API reques
 this change. GAM-managed automatic refresh is not an SDK-owned request and does not advance
 these counters; keep GAM automatic refresh unset, as required by the SDK-owned refresh setup.
 
+## `au_bp` and `au_sm` (sizes per slot)
+
+Remote-config banners whose ad config has `config.fitFilter` or `config.sizeMapping` send `au_bp`
+(the slot width in dp/pt, rounded down to 10) and, when a size-mapping rule matched, `au_sm` (its
+`minWidthDp`). The native SDK sets both. They are its own keys: values under these names in
+`slotTargeting`, global targeting or the ad config's `targeting` are not sent. See
+`docs/ad-sizes-per-slot.md`.
+
 ## Publisher key-values and the SDK's, side by side
 
 The SDK preserves publisher key-values outside its reserved names, and a publisher can never remove or override the

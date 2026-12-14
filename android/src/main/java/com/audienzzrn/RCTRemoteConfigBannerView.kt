@@ -186,7 +186,7 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
 
       override fun onAdFailedToLoad(error: LoadAdError) {
         Log.e(TAG, "Ad failed to load: ${error.message}")
-        handleAdFailed(error.message)
+        handleAdFailed(error.message, error.code)
       }
 
       override fun onAdClicked() {
@@ -258,11 +258,15 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
   /**
    * The reservation is only a placeholder. A 320x50 fill must not remain in a centered 300x250
    * child after JS shrinks the host to 50 dp (which placed the ad ABOVE its slot).
+   *
+   * Only the height follows the ad. The child keeps the slot's width (the ad view inside centers
+   * itself): its width is what the ad config's size mapping and fit filter read as the slot, and an
+   * ad-wide child made a full-width slot look as narrow as its first ad after a rotation.
    */
   private fun fitChildTo(adSize: AdSize?) {
     if (adSize == null || adSize.width <= 0 || adSize.height <= 0) return
     remoteConfigBannerView?.layoutParams = LayoutParams(
-      adSize.getWidthInPixels(context),
+      LayoutParams.MATCH_PARENT,
       adSize.getHeightInPixels(context),
       Gravity.TOP or Gravity.CENTER_HORIZONTAL
     )
@@ -278,9 +282,11 @@ class RCTRemoteConfigBannerView(context: Context) : FrameLayout(context) {
     emitReactEvent("onAdSizeChanged", size)
   }
 
-  private fun handleAdFailed(message: String) {
+  private fun handleAdFailed(message: String, code: Int) {
     val error: WritableMap = Arguments.createMap()
     error.putString("message", message)
+    // iOS always sent the code; e.g. 1001: no ad config size fits the slot (NO_FITTING_SIZE_ERROR_CODE).
+    error.putInt("code", code)
 
     emitReactEvent("onAdFailedToLoad", error)
   }

@@ -100,14 +100,26 @@ class RemoteBannerLayoutTest {
   @Test fun `adaptive creative stays centered inside a wider React Native host`() {
     load()
     servedSize = AdSize(320, 250)
-    creative.layoutParams = FrameLayout.LayoutParams(px(320), px(250))
+    // As the remote banner adds its ad view: wrap content, centered.
+    creative.layoutParams = FrameLayout.LayoutParams(px(320), px(250), Gravity.CENTER_HORIZONTAL)
     listener.onAdLoaded()
     reactLayout(360, 250)
     assertEquals(px(360), view.width)
-    assertEquals(px(320), banner.width)
-    assertEquals(px(20), banner.left)
     assertEquals(0, banner.top)
     assertEquals(px(250), creative.height)
+    assertEquals(px(20), banner.left + creative.left)
+  }
+
+  /** The child's width is what the ad config's size mapping and fit filter read as the slot. */
+  @Test fun `the child keeps the slot's width after an ad narrower than the slot`() {
+    load()
+    servedSize = AdSize(300, 250)
+    creative.layoutParams = FrameLayout.LayoutParams(px(300), px(250), Gravity.CENTER_HORIZONTAL)
+    listener.onAdLoaded()
+    reactLayout(800, 250)
+    assertEquals(px(800), banner.width)
+    assertEquals(0, banner.left)
+    assertEquals(px(250), banner.height)
   }
 
   @Test fun `native child layout notifies geometry observers without scrolling`() {
