@@ -1,5 +1,21 @@
 # Audienzz React Native SDK
 
+## What's new in 0.6.5
+
+- **iOS apps: one Podfile line.** CocoaPods trunk is read-only since 2026-12-02, so the iOS SDK
+  comes from its GitHub tag. Add to your `ios/Podfile`, inside your app target:
+  `pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.9'`.
+  See [iOS: Podfile line](#ios-podfile-line).
+- **Anchor ads** (`AnchorBanner`): docked to the bottom or top, optional collapse/close tab, close
+  duration, show triggers, a cap for Google's collapsible overlay, and inline mode.
+- **Per-slot key-values:** a `slotTargeting` prop on banners and `AnchorBanner`, added to the ad
+  config's `targeting`.
+- **Ad sizes per slot:** `config.sizeMapping` and `config.fitFilter`.
+- **Slot clearing and refresh on return** (`clearDistanceDp`, `refreshOnReturnMinSeconds`,
+  `refreshOnReturnDistanceDp`). With `FlatList` on Android, keep `removeClippedSubviews={false}`.
+- **Interstitials request banner only by default.**
+- **Native SDKs:** iOS `0.4.9`, Android `0.3.8`.
+
 > **Native dependencies:** Android `com.audienzz:sdk:0.3.8` (Maven Central) and
 > iOS `AudienzziOSSDK ~> 0.4.9` (GitHub tag; CocoaPods trunk is read-only since 2026-12-02, so your
 > Podfile needs one line, see [iOS: Podfile line](#ios-podfile-line)). The library and examples use these published
