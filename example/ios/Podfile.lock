@@ -1,6 +1,6 @@
 PODS:
   - audienzz (0.6.4):
-    - AudienzziOSSDK (~> 0.4.8)
+    - AudienzziOSSDK (~> 0.4.9)
     - DoubleConversion
     - glog
     - hermes-engine
@@ -24,7 +24,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - AudienzziOSSDK (0.4.8):
+  - AudienzziOSSDK (0.4.9):
     - Google-Mobile-Ads-SDK (~> 13.0)
     - GoogleAds-IMA-iOS-SDK (~> 3.26)
     - PrebidMobile (~> 3.3)
@@ -1851,7 +1851,7 @@ PODS:
 
 DEPENDENCIES:
   - audienzz (from `../..`)
-  - AudienzziOSSDK (~> 0.4.8)
+  - AudienzziOSSDK (from `https://github.com/audienzz/audienzz-ios-sdk.git`, tag `0.4.9`)
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - fast_float (from `../node_modules/react-native/third-party-podspecs/fast_float.podspec`)
@@ -1931,7 +1931,6 @@ DEPENDENCIES:
 
 SPEC REPOS:
   trunk:
-    - AudienzziOSSDK
     - Google-Mobile-Ads-SDK
     - GoogleAds-IMA-iOS-SDK
     - GoogleUserMessagingPlatform
@@ -1943,6 +1942,9 @@ SPEC REPOS:
 EXTERNAL SOURCES:
   audienzz:
     :path: "../.."
+  AudienzziOSSDK:
+    :git: https://github.com/audienzz/audienzz-ios-sdk.git
+    :tag: 0.4.9
   boost:
     :podspec: "../node_modules/react-native/third-party-podspecs/boost.podspec"
   DoubleConversion:
@@ -2089,9 +2091,14 @@ EXTERNAL SOURCES:
   Yoga:
     :path: "../node_modules/react-native/ReactCommon/yoga"
 
+CHECKOUT OPTIONS:
+  AudienzziOSSDK:
+    :git: https://github.com/audienzz/audienzz-ios-sdk.git
+    :tag: 0.4.9
+
 SPEC CHECKSUMS:
-  audienzz: 7c19047f895fc6fb4f759cf040e4998056debf8a
-  AudienzziOSSDK: 14b07aba859f00b18493dc583cc8fd6bdf84fde9
+  audienzz: 5251215f8985ab2be530a5049546f87ae6310ef9
+  AudienzziOSSDK: 18b2f853f823bc3484f1e253d22cb4fa3c8acc72
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
   fast_float: 06eeec4fe712a76acc9376682e4808b05ce978b6
@@ -2172,6 +2179,6 @@ SPEC CHECKSUMS:
   SQLite.swift: c914f905e13b6318cdc07fd66661db14c6cdd330
   Yoga: b2eaabf17044cd4273a661b14eb83f9fd2c90491
 
-PODFILE CHECKSUM: dd8c51ee4afe9eee8b9266b589f720a049e15c21
+PODFILE CHECKSUM: 428413dfc4b93ac890e1db35a64d2528b584616d
 
 COCOAPODS: 1.16.2

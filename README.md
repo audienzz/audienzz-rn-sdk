@@ -1,7 +1,8 @@
 # Audienzz React Native SDK
 
-> **Native dependencies:** Android `com.audienzz:sdk:0.3.7` (Maven Central) and
-> iOS `AudienzziOSSDK ~> 0.4.8` (CocoaPods). The library and examples use these published
+> **Native dependencies:** Android `com.audienzz:sdk:0.3.8` (Maven Central) and
+> iOS `AudienzziOSSDK ~> 0.4.9` (GitHub tag; CocoaPods trunk is read-only since 2026-12-02, so your
+> Podfile needs one line, see [iOS: Podfile line](#ios-podfile-line)). The library and examples use these published
 > releases by default, including analytics batching, foreground/interstitial page continuity,
 > cold-start attribution and one `viewability.start` per creative.
 >
@@ -22,7 +23,13 @@ delivery, and managed components own each banner's lifecycle. Five steps.
 
 ```sh
 npm install audienzz          # or: yarn add audienzz
-cd ios && pod install
+```
+
+iOS: add the SDK's GitHub tag to your `ios/Podfile`, inside your app target (see
+[iOS: Podfile line](#ios-podfile-line)), then run `cd ios && pod install`:
+
+```ruby
+pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.9'
 ```
 
 The examples below target **this branch’s managed APIs**. Check your package release before copying
@@ -244,12 +251,25 @@ yarn add audienzz
 
 ### IOS Platform
 
-An additional step to install native modules for an IOS project:
+#### iOS: Podfile line
+
+CocoaPods trunk became read-only on 2026-12-02 and accepts no new versions, so `AudienzziOSSDK`
+0.4.9 and later are installed from their GitHub tag. Add this line to your `ios/Podfile`, inside
+your app target:
+
+```ruby
+pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.9'
+```
+
+Then install the native modules:
 
 ```sh
 cd ios && pod install && cd ..
-
 ```
+
+When you update this package to a version that needs a newer iOS SDK, change the tag to the version
+named in the native dependencies note at the top of this README. `pod install` fails with
+"required ~> 0.4.x" until the tag matches.
 
 ## Setup
 
@@ -1121,7 +1141,7 @@ Commands return `void` because the React Native bridge is asynchronous. Observe 
 
 Without `manualControl`, mounting performs `prefetchAndShow()` — the same behaviour as before, now named for what it does. The new flow applies to **RemoteConfigInterstitial**; the lower-level Original and Rendering interstitial components retain their existing APIs. Native presentation exclusion covers SDK-managed remote interstitials, not unrelated fullscreen ads presented outside this API.
 
-**Native dependency:** these commands require Android 0.3.3+ and iOS 0.4.3+; this bridge selects Android 0.3.7 and iOS 0.4.8.
+**Native dependency:** these commands require Android 0.3.3+ and iOS 0.4.3+; this bridge selects Android 0.3.8 and iOS 0.4.9.
 
 ## Anchor Ad
 
