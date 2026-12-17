@@ -16,7 +16,7 @@
  */
 
 #import <GoogleMobileAds/GoogleMobileAds.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 #import <React/RCTComponent.h>
 #import <UIKit/UIKit.h>
 

@@ -18,7 +18,7 @@
 #import "RNAudienzzModule.h"
 // RCTBridgeModule.h only forward-declares RCTBridge; -enqueueJSCall: needs the full definition.
 #import <React/RCTBridge.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 #import <GoogleMobileAds/GoogleMobileAds.h>
 
 static NSString * const kRNSdkVersion = @"0.6.7";

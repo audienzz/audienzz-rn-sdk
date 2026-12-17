@@ -1,5 +1,5 @@
 #import "RNAudienzzTargetingModule.h"
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 @implementation RNAudienzzTargetingModule
 

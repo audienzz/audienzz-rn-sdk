@@ -18,7 +18,7 @@
 #import "RCTRenderingInterstitialView.h"
 #import "AUConverter.h"
 #import <GoogleMobileAds/GoogleMobileAds.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 // skipDelay is intentionally NOT a @property in the header — same CGFloat/xmm0
 // ABI crash as autoRefreshPeriodMillis.  Manual NSNumber* setter + explicit ivar.

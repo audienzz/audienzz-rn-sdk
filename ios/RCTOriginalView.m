@@ -17,7 +17,7 @@
 
 #import "RCTOriginalView.h"
 #import "AUConverter.h"
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 @implementation RCTOriginalView
 

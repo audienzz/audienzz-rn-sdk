@@ -18,7 +18,7 @@
 #import "RCTOriginalRewardedView.h"
 #import "AUConverter.h"
 #import <GoogleMobileAds/GoogleMobileAds.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 @interface RCTOriginalRewardedView ()
 /// What the current rewarded ad was built for. A prop change that does not change it reuses the ad

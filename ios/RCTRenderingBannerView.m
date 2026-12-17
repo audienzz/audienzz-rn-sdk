@@ -18,7 +18,7 @@
 #import "RCTRenderingBannerView.h"
 #import "AUConverter.h"
 #import <GoogleMobileAds/GoogleMobileAds.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 // width and height are intentionally NOT @property in the header.
 // A synthesized CGFloat getter returns via xmm0 (float ABI), but React Native
