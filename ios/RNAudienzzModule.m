@@ -21,7 +21,7 @@
 #import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
 #import <GoogleMobileAds/GoogleMobileAds.h>
 
-static NSString * const kRNSdkVersion = @"0.6.6";
+static NSString * const kRNSdkVersion = @"0.6.7";
 
 @implementation RNAudienzzModule
 
