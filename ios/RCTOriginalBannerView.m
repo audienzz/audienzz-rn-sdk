@@ -19,7 +19,7 @@
 #import "AUConverter.h"
 #import "RCTAudienzzViewUtils.h"
 #import <GoogleMobileAds/GoogleMobileAds.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 // autoRefreshPeriodMillis is intentionally NOT a @property in the header.
 // Declaring it as `@property CGFloat` causes the auto-synthesized getter to

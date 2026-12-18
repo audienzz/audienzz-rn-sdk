@@ -18,7 +18,7 @@
 #import "RCTOriginalInterstitialView.h"
 #import "AUConverter.h"
 #import <GoogleMobileAds/GoogleMobileAds.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 @interface RCTOriginalInterstitialView ()
 /// What the current interstitial was built for. A prop change that does not change it reuses the

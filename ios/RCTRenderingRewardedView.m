@@ -18,7 +18,7 @@
 #import "RCTRenderingRewardedView.h"
 #import "AUConverter.h"
 #import <GoogleMobileAds/GoogleMobileAds.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 @implementation RCTRenderingRewardedView
 
