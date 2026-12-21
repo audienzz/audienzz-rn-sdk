@@ -1,6 +1,6 @@
 # Audienzz React Native SDK
 
-## What's new in the next release
+## What's new in 0.6.8
 
 - **Native SDKs:** iOS `0.4.12`, Android `0.3.10` (unchanged). iOS apps update the tag in their Podfile line:
   `pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.12'`.

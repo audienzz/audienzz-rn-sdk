@@ -1,5 +1,5 @@
 PODS:
-  - audienzz (0.6.7):
+  - audienzz (0.6.8):
     - AudienzziOSSDK (~> 0.4.12)
     - DoubleConversion
     - glog
@@ -2097,7 +2097,7 @@ CHECKOUT OPTIONS:
     :tag: 0.4.12
 
 SPEC CHECKSUMS:
-  audienzz: d567ead0630efde1a5b7f7e56b31ecdd380737e7
+  audienzz: 2a5fbc59520a849cb7bfccaf183e3c06dad84ef0
   AudienzziOSSDK: 9d74a5760b43f0c5732f92fe63880bc61bacb8bc
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
