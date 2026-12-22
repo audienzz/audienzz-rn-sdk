@@ -106,9 +106,9 @@ The native SDKs send it with every auction:
 
 Remote ads also read a top-level `targeting` object from their ad config (a proposed
 ws-sdk-config field). The two add up: a key in both is sent with the values of both, each once.
-Removing the prop clears only the values it set; the ad config's stay. Native
-SDKs without per-slot key-values ignore the prop. Whether Xandr matches its line-item key-values on
-`app.content.keywords` in app requests is not yet confirmed.
+Removing the prop clears only the values it set; the ad config's stay. Needs native SDKs iOS
+0.4.9 / Android 0.3.8 or later (this package pins newer ones). Xandr matches its line-item
+key-values on `app.content.keywords` in app requests (confirmed December 2026).
 
 ## Internal extension point
 
