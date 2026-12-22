@@ -1,3 +1,4 @@
+const fs = require('fs');
 const path = require('path');
 const {
   POD_MARKER,
@@ -68,7 +69,42 @@ describe('Expo config plugin helpers', () => {
     );
     expect(ids.filter((i) => i === 'cstr6suwn9.skadnetwork')).toHaveLength(1);
     expect(ids).toContain('custom.skadnetwork');
-    expect(ids.length).toBe(21);
+    // The 49 defaults (Google's id already present, upper-case) plus the app's own custom id.
+    expect(ids.length).toBe(50);
+  });
+
+  it('uses the README iOS Setup SKAdNetwork list as its default', () => {
+    const readme = fs.readFileSync(
+      path.join(__dirname, '..', '..', 'README.md'),
+      'utf8'
+    );
+    const setup = readme.slice(readme.indexOf('<key>SKAdNetworkItems</key>'));
+    const readmeIds = [...new Set(setup.match(/[a-z0-9]+\.skadnetwork/g))];
+    const plist = {};
+    applyInfoPlist(plist, {});
+    expect(plist.SKAdNetworkItems.map((i) => i.SKAdNetworkIdentifier)).toEqual(
+      readmeIds
+    );
+  });
+
+  it('rejects skAdNetworkIds that are not an array of strings', () => {
+    expect(() =>
+      applyInfoPlist({}, { skAdNetworkIds: 'a.skadnetwork' })
+    ).toThrow(/array of strings/);
+    expect(() => applyInfoPlist({}, { skAdNetworkIds: [1] })).toThrow(
+      /array of strings/
+    );
+  });
+
+  it('writes a repeated custom SKAdNetwork id once', () => {
+    const plist = {};
+    applyInfoPlist(plist, {
+      skAdNetworkIds: ['a.skadnetwork', 'A.skadnetwork', 'b.skadnetwork'],
+    });
+    expect(plist.SKAdNetworkItems).toEqual([
+      { SKAdNetworkIdentifier: 'a.skadnetwork' },
+      { SKAdNetworkIdentifier: 'b.skadnetwork' },
+    ]);
   });
 
   it('sets the Android app id meta-data, replacing an old value', () => {

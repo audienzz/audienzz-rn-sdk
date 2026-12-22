@@ -81,11 +81,15 @@
     "@types/react": "^18.2.44"
   },
   "peerDependencies": {
+    "expo": "*",
     "react": "*",
     "react-native": "*",
     "react-native-reanimated": ">=3.0.0"
   },
   "peerDependenciesMeta": {
+    "expo": {
+      "optional": true
+    },
     "react-native-reanimated": {
       "optional": true
     }

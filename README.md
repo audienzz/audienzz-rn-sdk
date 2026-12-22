@@ -365,7 +365,7 @@ Then `npx expo prebuild` (or `npx expo run:ios` / `npx expo run:android`).
 | `iosAppId` | yes (iOS) | Google Mobile Ads app id, written as `GADApplicationIdentifier`. |
 | `androidAppId` | yes (Android) | Google Mobile Ads app id, written as `com.google.android.gms.ads.APPLICATION_ID`. |
 | `userTrackingUsageDescription` | no | Text of the iOS App Tracking Transparency prompt. Set it only if the app asks for tracking permission. |
-| `iosSdkVersion` | no | A different `AudienzziOSSDK` tag. Default: the version this package is built against. |
+| `iosSdkVersion` | no | A different `AudienzziOSSDK` tag. It must still match this package's podspec requirement (e.g. `~> 0.4.12`), or `pod install` fails. Default: the version this package is built against. |
 | `skAdNetworkIds` | no | Replaces the default list of SKAdNetwork ids (the list in [iOS Setup](#ios-setup)). |
 
 If the Podfile already has its own `pod 'AudienzziOSSDK'` line, the plugin leaves it alone. The

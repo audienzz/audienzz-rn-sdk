@@ -4510,8 +4510,15 @@ __metadata:
     turbo: 2.5.4
     typescript: 5.8.3
   peerDependencies:
+    expo: "*"
     react: "*"
     react-native: "*"
+    react-native-reanimated: ">=3.0.0"
+  peerDependenciesMeta:
+    expo:
+      optional: true
+    react-native-reanimated:
+      optional: true
   languageName: unknown
   linkType: soft
 

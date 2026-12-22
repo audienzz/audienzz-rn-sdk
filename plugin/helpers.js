@@ -11,7 +11,7 @@ const path = require('path');
 const IOS_SDK_GIT = 'https://github.com/audienzz/audienzz-ios-sdk.git';
 const POD_MARKER = '# @audienzz/expo-plugin: AudienzziOSSDK';
 
-/** Google's SKAdNetwork id plus the third-party buyers Google lists (same as the README). */
+/** Google's SKAdNetwork id plus the third-party buyers Google lists: the README's iOS Setup list. */
 const DEFAULT_SKADNETWORK_IDS = [
   'cstr6suwn9',
   '4fzdc2evr5',
@@ -33,11 +33,40 @@ const DEFAULT_SKADNETWORK_IDS = [
   'wzmmz9fp6w',
   'yclnxrl5pm',
   't38b2kh725',
+  '7ug5zh24hu',
+  'gta9lk7p23',
+  'vutu7akeur',
+  'y5ghdn5j9k',
+  'n6fk4nfna4',
+  'v9wttpbfk9',
+  'n38lu8286q',
+  '47vhws6wlr',
+  'kbd757ywx3',
+  '9t245vhmpl',
+  'eh6m2bh4zr',
+  'a2p9lx4jpn',
+  '22mmun2rn5',
+  '4468km3ulz',
+  '2u9pt9hc89',
+  '8s468mfl3y',
+  'klf5c3l5u5',
+  'ppxm28t8ap',
+  'ecpz2srf59',
+  'uw77j35x4d',
+  'pwa73g5rt2',
+  'mlmmfzh3r3',
+  '578prtvx9j',
+  '4dzt52r2t5',
+  'e5fvkxwrpn',
+  '8c4e2ghe7u',
+  'zq492l623r',
+  '3rd42ekr43',
+  '3qcr597p9d',
 ].map((id) => `${id}.skadnetwork`);
 
 /**
  * The iOS SDK version this package is built against, read from its own podspec
- * (`s.dependency 'AudienzziOSSDK', '~> 0.4.11'` → `0.4.11`), so the plugin never needs its own
+ * (`s.dependency 'AudienzziOSSDK', '~> 0.4.12'` → `0.4.12`), so the plugin never needs its own
  * version literal and always installs the tag the bridge was tested with.
  */
 function bundledIosSdkVersion(
@@ -91,6 +120,17 @@ function applyInfoPlist(plist, options) {
   if (iosAppId) plist.GADApplicationIdentifier = iosAppId;
   if (userTrackingUsageDescription)
     plist.NSUserTrackingUsageDescription = userTrackingUsageDescription;
+  if (
+    skAdNetworkIds !== undefined &&
+    !(
+      Array.isArray(skAdNetworkIds) &&
+      skAdNetworkIds.every((id) => typeof id === 'string')
+    )
+  ) {
+    throw new Error(
+      '[audienzz] skAdNetworkIds must be an array of strings, e.g. ["cstr6suwn9.skadnetwork"]'
+    );
+  }
   const wanted = skAdNetworkIds || DEFAULT_SKADNETWORK_IDS;
   const items = Array.isArray(plist.SKAdNetworkItems)
     ? plist.SKAdNetworkItems
@@ -99,8 +139,10 @@ function applyInfoPlist(plist, options) {
     items.map((i) => String(i.SKAdNetworkIdentifier).toLowerCase())
   );
   for (const id of wanted) {
-    if (!present.has(id.toLowerCase()))
+    if (!present.has(id.toLowerCase())) {
       items.push({ SKAdNetworkIdentifier: id });
+      present.add(id.toLowerCase());
+    }
   }
   plist.SKAdNetworkItems = items;
   return plist;
