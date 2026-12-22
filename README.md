@@ -1,7 +1,8 @@
 # Audienzz React Native SDK
 
-## Unreleased
+## What's new in 0.6.9
 
+- **Native SDKs:** iOS `0.4.12`, Android `0.3.10` (unchanged).
 - **Expo config plugin:** apps built with `expo prebuild` (Continuous Native Generation) add
   `["audienzz", { iosAppId, androidAppId }]` to `app.json` and need no hand edits in `ios/` or
   `android/`. See [Expo (config plugin)](#expo-config-plugin).
