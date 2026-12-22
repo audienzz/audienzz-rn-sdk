@@ -1276,10 +1276,10 @@ import { AnchorBanner } from 'audienzz';
   ```
 - **Close duration / show triggers:** `closeDuration` sets how long a close keeps the anchor away (`session`, `page`, or a time like `30m`, `24h`, `7d`, kept across app restarts); `showAfterScrollPoints` / `showAfterSeconds` dock it only after the user scrolled that far / after that delay.
 - **Backend:** every prop left out is taken from the ad config's `anchorConfig` (`position`, `control`, `collapsible`, `collapsibleMaxPerSession`, `collapsibleMinIntervalSeconds`, `colors`, `closeDuration`, `showAfterScrollPoints`, `showAfterSeconds`), then the SDK default. Props you set always win.
-- **Key-values:** `slotTargeting={{ position: 'anchor_bottom' }}` works as on the other banners (see [Per-slot key-values](#per-slot-key-values)). Changing it does not dock the anchor again; it applies from the next auction. On Android it needs a native SDK with `AudienzzAnchoredBannerView.setSlotTargeting` (not released yet); older ones ignore it.
+- **Key-values:** `slotTargeting={{ position: 'anchor_bottom' }}` works as on the other banners (see [Per-slot key-values](#per-slot-key-values)). Changing it does not dock the anchor again; it applies from the next auction.
 - Nothing shows (no bar, tab or inset) while the ad config is not known yet, before the first ad arrives, or when the first request comes back empty. Call `ref.setCollapsed(true | false)` to collapse or expand from code.
 
-**Native dependency:** needs the native SDKs with `AUAnchoredBannerView` / `AudienzzAnchoredBannerView` (not released yet).
+**Native dependency:** `AUAnchoredBannerView` / `AudienzzAnchoredBannerView`, in the native SDKs this package pins (since iOS 0.4.9 / Android 0.3.8).
 
 ## Sticky Ad Wrapper
 
@@ -1480,8 +1480,8 @@ They are sent with every auction to GAM and Prebid next to the global ones (a sl
 global key of the same name for that ad). Changing the prop does not rebuild the ad; it applies from
 the next auction. A remote ad also takes key-values from its ad config's `targeting` object. The two
 add up: a key in both is sent with the values of both (`position: wideboard_3` from the ad config
-plus `slotTargeting={{ position: 'top' }}` sends both), so the prop cannot replace an ad config value. Needs native SDKs with per-slot key-values (not yet released);
-older ones ignore the prop. See `docs/ad-request-targeting.md`.
+plus `slotTargeting={{ position: 'top' }}` sends both), so the prop cannot replace an ad config value. Works with the native SDKs this package pins
+(per-slot key-values since iOS 0.4.9 / Android 0.3.8). See `docs/ad-request-targeting.md`.
 
 ### Available Methods
 
