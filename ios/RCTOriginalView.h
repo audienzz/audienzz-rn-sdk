@@ -16,7 +16,7 @@
 */
 
 #import <GoogleMobileAds/GoogleMobileAds.h>
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 @interface RCTOriginalView : UIView <GADBannerViewDelegate, GADFullScreenContentDelegate, AUInterstitialenderingAdDelegate, AURewardedAdUnitDelegate, AUBannerRenderingAdDelegate>
 

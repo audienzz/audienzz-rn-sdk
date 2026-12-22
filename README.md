@@ -1,5 +1,15 @@
 # Audienzz React Native SDK
 
+## Unreleased
+
+- **Expo config plugin:** apps built with `expo prebuild` (Continuous Native Generation) add
+  `["audienzz", { iosAppId, androidAppId }]` to `app.json` and need no hand edits in `ios/` or
+  `android/`. See [Expo (config plugin)](#expo-config-plugin).
+- **Expo / static pods:** the iOS bridge now also compiles when `AudienzziOSSDK` is built as a static
+  library (Expo's default, no `use_frameworks!`).
+- **New Architecture:** tested on React Native 0.85 (Expo SDK 56) with the New Architecture on iOS
+  and Android. The bridge runs through React Native's interop layer, nothing to set in the app.
+
 ## What's new in 0.6.8
 
 - **Native SDKs:** iOS `0.4.12`, Android `0.3.10` (unchanged). iOS apps update the tag in their Podfile line:
@@ -315,6 +325,51 @@ cd ios && pod install && cd ..
 When you update this package to a version that needs a newer iOS SDK, change the tag to the version
 named in the native dependencies note at the top of this README. `pod install` fails with
 "required ~> 0.4.x" until the tag matches.
+
+### Expo (config plugin)
+
+Apps that generate `ios/` and `android/` with `expo prebuild` (Expo SDK 56 / React Native 0.85 and
+later; development builds, not Expo Go) use the config plugin that ships with this package. It
+adds, on every prebuild:
+
+- the `AudienzziOSSDK` Podfile line with the GitHub tag this package needs;
+- `GADApplicationIdentifier` and the `SKAdNetworkItems` list to `Info.plist`, and
+  `NSUserTrackingUsageDescription` when you set it;
+- the `com.google.android.gms.ads.APPLICATION_ID` meta-data to `AndroidManifest.xml`.
+
+```sh
+npx expo install audienzz
+```
+
+```json
+{
+  "expo": {
+    "plugins": [
+      [
+        "audienzz",
+        {
+          "iosAppId": "ca-app-pub-xxxxxxxxxxxxxxxx~yyyyyyyyyy",
+          "androidAppId": "ca-app-pub-xxxxxxxxxxxxxxxx~zzzzzzzzzz",
+          "userTrackingUsageDescription": "This identifier is used to show you more relevant ads."
+        }
+      ]
+    ]
+  }
+}
+```
+
+Then `npx expo prebuild` (or `npx expo run:ios` / `npx expo run:android`).
+
+| Option | Required | What it does |
+| --- | --- | --- |
+| `iosAppId` | yes (iOS) | Google Mobile Ads app id, written as `GADApplicationIdentifier`. |
+| `androidAppId` | yes (Android) | Google Mobile Ads app id, written as `com.google.android.gms.ads.APPLICATION_ID`. |
+| `userTrackingUsageDescription` | no | Text of the iOS App Tracking Transparency prompt. Set it only if the app asks for tracking permission. |
+| `iosSdkVersion` | no | A different `AudienzziOSSDK` tag. It must still match this package's podspec requirement (e.g. `~> 0.4.12`), or `pod install` fails. Default: the version this package is built against. |
+| `skAdNetworkIds` | no | Replaces the default list of SKAdNetwork ids (the list in [iOS Setup](#ios-setup)). |
+
+If the Podfile already has its own `pod 'AudienzziOSSDK'` line, the plugin leaves it alone. The
+plugin does not need `use_frameworks!`; it works with Expo's default static pods.
 
 ## Setup
 

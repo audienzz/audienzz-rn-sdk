@@ -15,7 +15,7 @@
 
 */
 
-#import <AudienzziOSSDK/AudienzziOSSDK-Swift.h>
+#import "RCTAudienzzSDKImport.h"
 
 @interface AUConverter : NSObject
 
