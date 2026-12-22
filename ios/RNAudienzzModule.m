@@ -21,7 +21,7 @@
 #import "RCTAudienzzSDKImport.h"
 #import <GoogleMobileAds/GoogleMobileAds.h>
 
-static NSString * const kRNSdkVersion = @"0.6.7";
+static NSString * const kRNSdkVersion = @"0.6.8";
 
 @implementation RNAudienzzModule
 

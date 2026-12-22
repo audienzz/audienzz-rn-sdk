@@ -10,6 +10,17 @@
 - **New Architecture:** tested on React Native 0.85 (Expo SDK 56) with the New Architecture on iOS
   and Android. The bridge runs through React Native's interop layer, nothing to set in the app.
 
+## What's new in 0.6.8
+
+- **Native SDKs:** iOS `0.4.12`, Android `0.3.10` (unchanged). iOS apps update the tag in their Podfile line:
+  `pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.12'`.
+- **iOS: banners start loading about 1 s sooner.** `AudienzzBanner` / `RemoteConfigBanner` used to
+  wait a fixed second before creating each ad; they now create it as soon as the view has a width.
+- **iOS: lazy banners load at `prefetchDistanceDp` again** (native SDK 0.4.12). A lazy slot within
+  the prefetch distance starts its auction right away instead of waiting until it is 20% on
+  screen, as on Android.
+- **iOS: a banner mounted before the ad config arrived loads once it does** (native SDK 0.4.12).
+
 ## What's new in 0.6.7
 
 - **Native SDKs:** iOS `0.4.11`, Android `0.3.10`. iOS apps update the tag in their Podfile line:
@@ -45,7 +56,7 @@
 - **Native SDKs:** iOS `0.4.9`, Android `0.3.8`.
 
 > **Native dependencies:** Android `com.audienzz:sdk:0.3.10` (Maven Central) and
-> iOS `AudienzziOSSDK ~> 0.4.11` (GitHub tag; CocoaPods trunk is read-only since 2026-12-02, so your
+> iOS `AudienzziOSSDK ~> 0.4.12` (GitHub tag; CocoaPods trunk is read-only since 2026-12-02, so your
 > Podfile needs one line, see [iOS: Podfile line](#ios-podfile-line)). The library and examples use these published
 > releases by default, including analytics batching, foreground/interstitial page continuity,
 > cold-start attribution and one `viewability.start` per creative.
@@ -73,7 +84,7 @@ iOS: add the SDK's GitHub tag to your `ios/Podfile`, inside your app target (see
 [iOS: Podfile line](#ios-podfile-line)), then run `cd ios && pod install`:
 
 ```ruby
-pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.11'
+pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.12'
 ```
 
 The examples below target **this branch’s managed APIs**. Check your package release before copying
@@ -302,7 +313,7 @@ CocoaPods trunk became read-only on 2026-12-02 and accepts no new versions, so `
 your app target:
 
 ```ruby
-pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.11'
+pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.12'
 ```
 
 Then install the native modules:
@@ -1230,7 +1241,7 @@ Commands return `void` because the React Native bridge is asynchronous. Observe 
 
 Without `manualControl`, mounting performs `prefetchAndShow()` — the same behaviour as before, now named for what it does. The new flow applies to **RemoteConfigInterstitial**; the lower-level Original and Rendering interstitial components retain their existing APIs. Native presentation exclusion covers SDK-managed remote interstitials, not unrelated fullscreen ads presented outside this API.
 
-**Native dependency:** these commands require Android 0.3.3+ and iOS 0.4.3+; this bridge selects Android 0.3.10 and iOS 0.4.11.
+**Native dependency:** these commands require Android 0.3.3+ and iOS 0.4.3+; this bridge selects Android 0.3.10 and iOS 0.4.12.
 
 ## Anchor Ad
 

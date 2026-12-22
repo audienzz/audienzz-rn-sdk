@@ -65,6 +65,18 @@ static GADRequest *RewardedRequest;
 - (void)createAd {}
 @end
 
+// Counts when the real createAd scheduling reaches internalCreateAd; builds no SDK view.
+@interface CountingRemoteBanner : RCTRemoteConfigBannerView
+@property(nonatomic, assign) NSUInteger creates;
+@property(nonatomic, assign) CGFloat widthAtCreate;
+@end
+@implementation CountingRemoteBanner
+- (void)internalCreateAd {
+  self.creates++;
+  self.widthAtCreate = self.bounds.size.width;
+}
+@end
+
 @interface AudienzzrnExampleTests : XCTestCase
 @end
 @implementation AudienzzrnExampleTests
@@ -133,39 +145,88 @@ static GADRequest *RewardedRequest;
   return view;
 }
 
-- (void)checkRemoteHostReleaseWithMainHandoffPending:(BOOL)mainHandoffPending {
+- (void)spin:(NSTimeInterval)seconds {
+  [[NSRunLoop mainRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:seconds]];
+}
+
+- (void)checkRemoteHostReleaseWithWidth:(CGFloat)width {
   XCTAssertTrue(NSThread.isMainThread);
-  dispatch_queue_t queue = dispatch_queue_create("remote-banner-props-test", DISPATCH_QUEUE_SERIAL);
-  dispatch_suspend(queue);
   __weak RCTRemoteConfigBannerView *retiredHost;
   __weak GAMBannerView *retiredGoogle;
   @autoreleasepool {
     RCTRemoteConfigBannerView *host = [RCTRemoteConfigBannerView new];
-    host.backgroundQueue = queue;
+    host.frame = CGRectMake(0, 0, width, 50);
     // Model a previously loaded view tree. No network request is needed to test ARC ownership.
     GAMBannerView *google = [[GAMBannerView alloc] initWithAdSize:GADAdSizeBanner];
     [host addSubview:google];
     retiredHost = host;
     retiredGoogle = google;
     host.adConfigId = @"replacement";
-    dispatch_semaphore_signal(host.semaphore);
     [host didSetProps:@[@"adConfigId"]];
-    if (mainHandoffPending) {
-      dispatch_resume(queue);
-      dispatch_sync(queue, ^{}); // Setup is now on main, behind this test.
-    }
+    [host layoutIfNeeded];
   }
+  // The scheduled create and the fallback are queued, but they must not keep the host alive.
   XCTAssertNil(retiredHost);
   XCTAssertNil(retiredGoogle);
-  if (!mainHandoffPending) dispatch_resume(queue);
+  [self spin:0.05];
 }
 
-- (void)testRemoteBannerReleaseWhilePropUpdateWaitsOnBackgroundQueue {
-  [self checkRemoteHostReleaseWithMainHandoffPending:NO];
+- (void)testRemoteBannerReleaseWhileCreateWaitsForLayout {
+  [self checkRemoteHostReleaseWithWidth:0];
 }
 
-- (void)testRemoteBannerReleaseWhilePropUpdateWaitsOnMainQueue {
-  [self checkRemoteHostReleaseWithMainHandoffPending:YES];
+- (void)testRemoteBannerReleaseWhileCreateIsQueuedOnMain {
+  [self checkRemoteHostReleaseWithWidth:320];
+}
+
+// A new view used to wait out a 1 s semaphore timeout before its first auction.
+- (void)testRemoteBannerWithWidthCreatesOnTheNextMainTurn {
+  CountingRemoteBanner *host = [CountingRemoteBanner new];
+  host.frame = CGRectMake(0, 0, 320, 50);
+  host.adConfigId = @"520";
+  [host didSetProps:@[@"adConfigId"]];
+  XCTAssertEqual(host.creates, 0u, @"not inside didSetProps: the rest of the commit lands first");
+  [self spin:0.05];
+  XCTAssertEqual(host.creates, 1u);
+  XCTAssertEqual(host.widthAtCreate, 320);
+  [self spin:1.1];
+  XCTAssertEqual(host.creates, 1u, @"the 1 s fallback must not create a second time");
+}
+
+- (void)testRemoteBannerWaitsForItsFirstWidthThenCreates {
+  CountingRemoteBanner *host = [CountingRemoteBanner new];
+  host.adConfigId = @"520";
+  [host didSetProps:@[@"adConfigId"]];
+  [self spin:0.1];
+  XCTAssertEqual(host.creates, 0u, @"no width yet: the slot size is not known");
+  host.frame = CGRectMake(0, 0, 390, 50);
+  [host layoutIfNeeded];
+  [self spin:0.05];
+  XCTAssertEqual(host.creates, 1u);
+  XCTAssertEqual(host.widthAtCreate, 390, @"created with the laid-out width");
+  [self spin:1.0];
+  XCTAssertEqual(host.creates, 1u);
+}
+
+- (void)testRemoteBannerWithoutWidthStillCreatesAfterOneSecond {
+  CountingRemoteBanner *host = [CountingRemoteBanner new];
+  host.adConfigId = @"520";
+  [host didSetProps:@[@"adConfigId"]];
+  [self spin:1.2];
+  XCTAssertEqual(host.creates, 1u, @"a slot that never gets a width still creates, as it used to");
+}
+
+- (void)testRemoteBannerCoalescesPropUpdatesOfOneTurn {
+  CountingRemoteBanner *host = [CountingRemoteBanner new];
+  host.frame = CGRectMake(0, 0, 320, 50);
+  host.adConfigId = @"520";
+  [host didSetProps:@[@"adConfigId"]];
+  host.adConfigId = @"521";
+  [host didSetProps:@[@"adConfigId"]];
+  [host layoutIfNeeded];
+  [self spin:0.05];
+  XCTAssertEqual(host.creates, 1u);
+  XCTAssertEqualObjects(host.adConfigId, @"521");
 }
 
 - (void)testBannerIdentityIsReservedBeforeAsynchronousCreation {

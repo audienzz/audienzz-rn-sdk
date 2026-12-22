@@ -23,11 +23,13 @@
 /// The placement the current owner was built for. A prop change that does not change it reuses
 /// the owner, so the SDK can recognise the repeat instead of building a second banner.
 @property(nonatomic, copy) NSString *loadedAdConfigId;
-/// Publisher state requested before the owner existed. `didSetProps` queues creation onto a
-/// background queue and then the main queue, so a command can legitimately arrive while
-/// `auRemoteConfigBannerView` is still nil — and messaging nil silently drops it.
+/// Publisher state requested before the owner existed. `didSetProps` defers creation until the
+/// view has a width, so a command can legitimately arrive while `auRemoteConfigBannerView` is
+/// still nil — and messaging nil silently drops it.
 @property(nonatomic, assign) BOOL pendingPublisherStop;
 @property(nonatomic, assign) BOOL pendingHostCover;
+/// `createAd` ran and `internalCreateAd` has not yet: waiting for the view's first width.
+@property(nonatomic, assign) BOOL createPending;
 @end
 
 @implementation RCTRemoteConfigBannerView {
@@ -42,9 +44,6 @@
 - (instancetype)init {
   self = [super init];
   if (self) {
-    self.semaphore = dispatch_semaphore_create(0);
-    self.backgroundQueue =
-        dispatch_get_global_queue(DISPATCH_QUEUE_PRIORITY_DEFAULT, 0);
     // Google draws a new creative at its own size before this host learns the size to show: while
     // the SDK holds GAM's size back to find the Prebid creative's (up to 1 s), and for the trip
     // through JS that resizes this host. Unclipped, a taller creative drew over the content below
@@ -85,17 +84,44 @@
   return [NSString stringWithFormat:@"rn:%@:%@", self.pageKey ?: @"", self.slotKey];
 }
 
+/// Creates the ad as soon as the view has been laid out with a width (`loadIn:` reads the slot
+/// width for sizing and `au_bp`), on a later main-queue turn so every prop of the same commit has
+/// landed. This used to wait on a semaphore that nothing had signalled for a new view, so every
+/// banner sat out the full 1 s timeout before its first auction.
 - (void)createAd {
-  // A pending prop update must not extend the lifetime of the host and its displayed banner.
-  dispatch_semaphore_t semaphore = self.semaphore;
+  self.createPending = YES;
+  [self schedulePendingCreate];
+  // A host that never gets a width (a collapsed slot) still creates, as it did after the old 1 s
+  // timeout; a no-op when the create already ran. Weak: a pending create must not extend the
+  // lifetime of the host and its displayed banner.
   __weak typeof(self) weakSelf = self;
-  dispatch_async(self.backgroundQueue, ^{
-    dispatch_semaphore_wait(semaphore,
-        dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)));
-    dispatch_async(dispatch_get_main_queue(), ^{
-      [weakSelf internalCreateAd];
-    });
+  dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1 * NSEC_PER_SEC)),
+                 dispatch_get_main_queue(), ^{
+                   [weakSelf runPendingCreate];
+                 });
+}
+
+- (void)layoutSubviews {
+  [super layoutSubviews];
+  [self schedulePendingCreate];
+}
+
+/// Queues the pending create once the view has a width. Not run inside layout: `loadIn:` adds the
+/// banner to this view.
+- (void)schedulePendingCreate {
+  if (!self.createPending || self.bounds.size.width <= 0) return;
+  __weak typeof(self) weakSelf = self;
+  dispatch_async(dispatch_get_main_queue(), ^{
+    RCTRemoteConfigBannerView *strongSelf = weakSelf;
+    if (strongSelf.bounds.size.width > 0) [strongSelf runPendingCreate];
   });
+}
+
+/// Runs the pending create once; later calls for the same request are no-ops.
+- (void)runPendingCreate {
+  if (!self.createPending) return;
+  self.createPending = NO;
+  [self internalCreateAd];
 }
 
 - (void)internalCreateAd {
@@ -105,9 +131,6 @@
       self->_onAdFailedToLoad(
           @{@"code" : @(-1), @"message" : @"adConfigId is required"});
     }
-    // Balance the wait taken in createAd; returning without this left the semaphore held and
-    // made the next prop change wait out its full timeout.
-    dispatch_semaphore_signal(self.semaphore);
     return;
   }
 
@@ -159,8 +182,6 @@
                                  height:self.bounds.size.height
                      rootViewController:rootViewController
                                delegate:self];
-
-  dispatch_semaphore_signal(self.semaphore);
 }
 
 /// React Native releases the view when the component unmounts; Android already tears the
