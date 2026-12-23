@@ -27,11 +27,11 @@ target 'AudienzzrnExample' do
     # CocoaPods trunk is read-only since 2026-12-02: AudienzziOSSDK 0.4.9+ comes from its GitHub tag.
     pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.13'
   end
-  # AudienzziOSSDK 0.4.3 builds against STOCK PrebidMobile (no fork) — its analytics
-  # use the fork-free economics path. Pin 3.3.1+ for the UserUniqueID(uniqueId:) API;
-  # GMAS 13 raises the min iOS deployment target to 15.
-  pod 'PrebidMobile',                 '~> 3.3.1'
-  pod 'PrebidMobileGAMEventHandlers', '~> 3.3.1'
+  # Resolve the newest Prebid on CocoaPods (3.4.1; 3.5.0+ is SPM only), as a fresh publisher
+  # app does, so the example tests what publishers ship. 3.3.1+ is needed for the
+  # UserUniqueID(uniqueId:) API; GMAS 13 raises the min iOS deployment target to 15.
+  pod 'PrebidMobile',                 '~> 3.4'
+  pod 'PrebidMobileGAMEventHandlers', '~> 3.4'
   config = use_native_modules!
 
   use_react_native!(
