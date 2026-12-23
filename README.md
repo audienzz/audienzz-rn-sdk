@@ -1,5 +1,15 @@
 # Audienzz React Native SDK
 
+## What's new in 0.6.10
+
+- **Native SDKs:** iOS `0.4.13`, Android `0.3.11`. iOS apps update the tag in their Podfile line:
+  `pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.13'`.
+- **Android: the first launch after install gets bids.** The native SDK now waits for the first
+  remote-config download before setting up Prebid, so the first session uses the publisher's
+  Prebid settings instead of the defaults (native SDK 0.3.11).
+- **iOS:** native SDK 0.4.13 builds against PrebidMobile 3.5.0. CocoaPods apps keep Prebid 3.4.1 or
+  lower, so nothing changes for React Native apps.
+
 ## What's new in 0.6.9
 
 - **Native SDKs:** iOS `0.4.12`, Android `0.3.10` (unchanged).
@@ -56,8 +66,8 @@
 - **Interstitials request banner only by default.**
 - **Native SDKs:** iOS `0.4.9`, Android `0.3.8`.
 
-> **Native dependencies:** Android `com.audienzz:sdk:0.3.10` (Maven Central) and
-> iOS `AudienzziOSSDK ~> 0.4.12` (GitHub tag; CocoaPods trunk is read-only since 2026-12-02, so your
+> **Native dependencies:** Android `com.audienzz:sdk:0.3.11` (Maven Central) and
+> iOS `AudienzziOSSDK ~> 0.4.13` (GitHub tag; CocoaPods trunk is read-only since 2026-12-02, so your
 > Podfile needs one line, see [iOS: Podfile line](#ios-podfile-line)). The library and examples use these published
 > releases by default, including analytics batching, foreground/interstitial page continuity,
 > cold-start attribution and one `viewability.start` per creative.
@@ -85,7 +95,7 @@ iOS: add the SDK's GitHub tag to your `ios/Podfile`, inside your app target (see
 [iOS: Podfile line](#ios-podfile-line)), then run `cd ios && pod install`:
 
 ```ruby
-pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.12'
+pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.13'
 ```
 
 The examples below target **this branch’s managed APIs**. Check your package release before copying
@@ -314,7 +324,7 @@ CocoaPods trunk became read-only on 2026-12-02 and accepts no new versions, so `
 your app target:
 
 ```ruby
-pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.12'
+pod 'AudienzziOSSDK', :git => 'https://github.com/audienzz/audienzz-ios-sdk.git', :tag => '0.4.13'
 ```
 
 Then install the native modules:
@@ -366,7 +376,7 @@ Then `npx expo prebuild` (or `npx expo run:ios` / `npx expo run:android`).
 | `iosAppId` | yes (iOS) | Google Mobile Ads app id, written as `GADApplicationIdentifier`. |
 | `androidAppId` | yes (Android) | Google Mobile Ads app id, written as `com.google.android.gms.ads.APPLICATION_ID`. |
 | `userTrackingUsageDescription` | no | Text of the iOS App Tracking Transparency prompt. Set it only if the app asks for tracking permission. |
-| `iosSdkVersion` | no | A different `AudienzziOSSDK` tag. It must still match this package's podspec requirement (e.g. `~> 0.4.12`), or `pod install` fails. Default: the version this package is built against. |
+| `iosSdkVersion` | no | A different `AudienzziOSSDK` tag. It must still match this package's podspec requirement (e.g. `~> 0.4.13`), or `pod install` fails. Default: the version this package is built against. |
 | `skAdNetworkIds` | no | Replaces the default list of SKAdNetwork ids (the list in [iOS Setup](#ios-setup)). |
 
 If the Podfile already has its own `pod 'AudienzziOSSDK'` line, the plugin leaves it alone. The
@@ -1242,7 +1252,7 @@ Commands return `void` because the React Native bridge is asynchronous. Observe 
 
 Without `manualControl`, mounting performs `prefetchAndShow()` — the same behaviour as before, now named for what it does. The new flow applies to **RemoteConfigInterstitial**; the lower-level Original and Rendering interstitial components retain their existing APIs. Native presentation exclusion covers SDK-managed remote interstitials, not unrelated fullscreen ads presented outside this API.
 
-**Native dependency:** these commands require Android 0.3.3+ and iOS 0.4.3+; this bridge selects Android 0.3.10 and iOS 0.4.12.
+**Native dependency:** these commands require Android 0.3.3+ and iOS 0.4.3+; this bridge selects Android 0.3.11 and iOS 0.4.13.
 
 ## Anchor Ad
 

@@ -1,6 +1,6 @@
 PODS:
   - audienzz (0.6.9):
-    - AudienzziOSSDK (~> 0.4.12)
+    - AudienzziOSSDK (~> 0.4.13)
     - DoubleConversion
     - glog
     - hermes-engine
@@ -24,7 +24,7 @@ PODS:
     - ReactCommon/turbomodule/bridging
     - ReactCommon/turbomodule/core
     - Yoga
-  - AudienzziOSSDK (0.4.12):
+  - AudienzziOSSDK (0.4.13):
     - Google-Mobile-Ads-SDK (~> 13.0)
     - GoogleAds-IMA-iOS-SDK (~> 3.26)
     - PrebidMobile (~> 3.3)
@@ -1851,7 +1851,7 @@ PODS:
 
 DEPENDENCIES:
   - audienzz (from `../..`)
-  - AudienzziOSSDK (from `https://github.com/audienzz/audienzz-ios-sdk.git`, tag `0.4.12`)
+  - AudienzziOSSDK (from `https://github.com/audienzz/audienzz-ios-sdk.git`, tag `0.4.13`)
   - boost (from `../node_modules/react-native/third-party-podspecs/boost.podspec`)
   - DoubleConversion (from `../node_modules/react-native/third-party-podspecs/DoubleConversion.podspec`)
   - fast_float (from `../node_modules/react-native/third-party-podspecs/fast_float.podspec`)
@@ -1944,7 +1944,7 @@ EXTERNAL SOURCES:
     :path: "../.."
   AudienzziOSSDK:
     :git: https://github.com/audienzz/audienzz-ios-sdk.git
-    :tag: 0.4.12
+    :tag: 0.4.13
   boost:
     :podspec: "../node_modules/react-native/third-party-podspecs/boost.podspec"
   DoubleConversion:
@@ -2094,11 +2094,11 @@ EXTERNAL SOURCES:
 CHECKOUT OPTIONS:
   AudienzziOSSDK:
     :git: https://github.com/audienzz/audienzz-ios-sdk.git
-    :tag: 0.4.12
+    :tag: 0.4.13
 
 SPEC CHECKSUMS:
-  audienzz: 9b2b8f0df7c7ea64867085380c6a73921fc0f727
-  AudienzziOSSDK: 9d74a5760b43f0c5732f92fe63880bc61bacb8bc
+  audienzz: ae50373e90579d0fd8e6b63afb5f81be9a429dbe
+  AudienzziOSSDK: 68d6bed06519e3f15f5fde3196a708e66a708220
   boost: 7e761d76ca2ce687f7cc98e698152abd03a18f90
   DoubleConversion: cb417026b2400c8f53ae97020b2be961b59470cb
   fast_float: 06eeec4fe712a76acc9376682e4808b05ce978b6
@@ -2179,6 +2179,6 @@ SPEC CHECKSUMS:
   SQLite.swift: c914f905e13b6318cdc07fd66661db14c6cdd330
   Yoga: b2eaabf17044cd4273a661b14eb83f9fd2c90491
 
-PODFILE CHECKSUM: 6548ca32cdd8b2fd4b56c64d3091de29dfb75cc2
+PODFILE CHECKSUM: e985755b12e42042db7f8a4f532a972da1e7c803
 
 COCOAPODS: 1.16.2
