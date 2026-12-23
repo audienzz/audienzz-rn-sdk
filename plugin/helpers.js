@@ -66,7 +66,7 @@ const DEFAULT_SKADNETWORK_IDS = [
 
 /**
  * The iOS SDK version this package is built against, read from its own podspec
- * (`s.dependency 'AudienzziOSSDK', '~> 0.4.12'` → `0.4.12`), so the plugin never needs its own
+ * (`s.dependency 'AudienzziOSSDK', '~> 0.4.13'` → `0.4.13`), so the plugin never needs its own
  * version literal and always installs the tag the bridge was tested with.
  */
 function bundledIosSdkVersion(
