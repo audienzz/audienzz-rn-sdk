@@ -43,12 +43,12 @@ PODS:
   - hermes-engine (0.79.3):
     - hermes-engine/Pre-built (= 0.79.3)
   - hermes-engine/Pre-built (0.79.3)
-  - PrebidMobile (3.3.4):
-    - PrebidMobile/core (= 3.3.4)
-  - PrebidMobile/core (3.3.4)
-  - PrebidMobileGAMEventHandlers (3.3.4):
+  - PrebidMobile (3.4.1):
+    - PrebidMobile/core (= 3.4.1)
+  - PrebidMobile/core (3.4.1)
+  - PrebidMobileGAMEventHandlers (3.4.1):
     - Google-Mobile-Ads-SDK (>= 13.0.0)
-    - PrebidMobile (= 3.3.4)
+    - PrebidMobile (= 3.4.1)
   - RCT-Folly (2024.11.18.00):
     - boost
     - DoubleConversion
@@ -1859,8 +1859,8 @@ DEPENDENCIES:
   - fmt (from `../node_modules/react-native/third-party-podspecs/fmt.podspec`)
   - glog (from `../node_modules/react-native/third-party-podspecs/glog.podspec`)
   - hermes-engine (from `../node_modules/react-native/sdks/hermes-engine/hermes-engine.podspec`)
-  - PrebidMobile (~> 3.3.1)
-  - PrebidMobileGAMEventHandlers (~> 3.3.1)
+  - PrebidMobile (~> 3.4)
+  - PrebidMobileGAMEventHandlers (~> 3.4)
   - RCT-Folly (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCT-Folly/Fabric (from `../node_modules/react-native/third-party-podspecs/RCT-Folly.podspec`)
   - RCTDeprecation (from `../node_modules/react-native/ReactApple/Libraries/RCTFoundation/RCTDeprecation`)
@@ -2109,8 +2109,8 @@ SPEC CHECKSUMS:
   GoogleAds-IMA-iOS-SDK: 3ded22b764c34813ede69005fefd270afc3576ee
   GoogleUserMessagingPlatform: befe603da6501006420c206222acd449bba45a9c
   hermes-engine: 94ed01537bdeccaab1adbf94b040d115d6fa1a7f
-  PrebidMobile: ce3afbb56904a5e8b3f5f5aa0696474d2786a96b
-  PrebidMobileGAMEventHandlers: 443c6b7bc3d42a056bc6dd8769aa4c2d858b69cc
+  PrebidMobile: 2ebb30717214023ac5178f050a4aa1a7c41396d6
+  PrebidMobileGAMEventHandlers: b79e23615d5903aeeb1421070ed8a5e628978d34
   RCT-Folly: e78785aa9ba2ed998ea4151e314036f6c49e6d82
   RCTDeprecation: c3e3f5b4ea83e7ff3bc86ce09e2a54b7affd687d
   RCTRequired: ee438439880dffc9425930d1dd1a3c883ee6879c
@@ -2179,6 +2179,6 @@ SPEC CHECKSUMS:
   SQLite.swift: c914f905e13b6318cdc07fd66661db14c6cdd330
   Yoga: b2eaabf17044cd4273a661b14eb83f9fd2c90491
 
-PODFILE CHECKSUM: e985755b12e42042db7f8a4f532a972da1e7c803
+PODFILE CHECKSUM: 19bd7f4f7378f1e838bf853f3c66646b2f1338a5
 
 COCOAPODS: 1.16.2
